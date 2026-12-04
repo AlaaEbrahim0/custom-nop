@@ -1,0 +1,164 @@
+# Changelog
+
+## [Unreleased] — upstream upgrade to nopCommerce 5.00.2 (2026-12-04)
+
+Source tree replaced from upstream tag `release-5.00.2` (.NET 10, SDK 10.0.401). The
+repository now tracks `nopSolutions/nopCommerce` as the `upstream` remote; `ModernStore`
+and local tooling/docs were re-applied on top. Local DB was backed up to
+`~/.local/state/nop-backups/pre-upgrade-4.90.8.bak`, then auto-migrated on first start
+(80 migration rows; 465 products, 1,437 picture mappings, 588 spec mappings preserved).
+
+### Changed — theme vs 5.00
+- Removed overrides for features deleted upstream: `HomepageNews`, `HomepagePolls`,
+  `PollBlock`, `_Poll`; their calls were removed from `Home/Index` and `_ColumnsTwo`.
+- `_ViewImports.cshtml` re-synced with core (drops `Models.Boards/News/Polls`), plus
+  `Nop.Services.Helpers` and `Nop.Services.Themes` for moved `IWebHelper`/`IThemeContext`.
+- `Customer/Info` drops the removed signature fields; preferences now timezone-only.
+- `SocialButtons` uses `XLink` (was `TwitterLink`) and drops the removed RSS/news link.
+- Theme views now compile at build time (5.00 Razor build), so contract breaks surface in
+  `dotnet build` instead of at runtime.
+- `theme.json` PreviewText targets 5.00.
+
+### Changed — infrastructure
+- `global.json` → SDK `10.0.401`; `Dockerfile` → SDK/ASP.NET `10.0-alpine`; CI → `10.0.x`.
+- Dev stack needs `wwwroot/images/3d/` in the existing images volume (5.00 ELF/3D static
+  handler); fresh volumes get it from the image.
+- `.dockerignore` excludes `.git/`, `catalog-import/`, `publish/`, `tools/`, `scripts/`,
+  `docs/`, source zips and stitch assets.
+
+### Kept from 4.90
+- Frontend performance pass, WebP catalog images (`PictureBinary`, MIME `image/webp`),
+  Obsidian Atelier identity, RTL, all preserved nop form/AJAX/widget contracts.
+
+## [2026-12-02] — frontend performance pass
+
+First-load work: image bytes, font loading, lazy/decoding attributes, script parsing,
+and homepage render cost. No markup contracts, ids, names, or widget zones changed.
+
+### Changed — images
+- **Hero and editorial images** now ship responsive WebP (640/960/1408 w) with
+  `<picture>`, `srcset`/`sizes`, and the 121 KB hero / 169 KB bench JPEGs as fallbacks.
+  At full width the hero drops to 60 KB and the bench to 100 KB. The hero is preloaded
+  (`imagesrcset`/`imagesizes`), `fetchpriority="high"` and `decoding="async"`; the
+  editorial image is lazy.
+- **Department tiles** request 600 px pictures instead of 900 px.
+- **Image attributes** added across theme views: `loading="lazy"`, `decoding="async"` on
+  compare, order, cart/order-summary, flyout cart, wishlist, homepage categories, menu
+  grid, and product cards.
+- AVIF variants were generated but are **not served**: the theme static-file handler
+  rejects the unknown `.avif` extension (`ServeUnknownFileTypes` is off), so the markup
+  uses WebP only to avoid a 404 source.
+
+### Changed — fonts
+- Google Fonts request trimmed to the weights the sheets actually use; Cairo (the Arabic
+  fallback) is now requested only on RTL stores.
+- The font stylesheet loads without blocking first paint (`media="print"` +
+  `onload`), with a `<noscript>` fallback. It is emitted via `Html.Raw` because
+  WebOptimizer's `LinkTagHelper` otherwise rewrites it into a blocking link.
+
+### Changed — homepage render cost
+- The editorial release band no longer probes 48 products and prepares overview models
+  for every available candidate. It reads 12 candidates, keeps four, and caches the
+  chosen product ids per store (`IStaticCacheManager`); each render re-loads the four in
+  one query.
+
+### Changed — scripts
+- `theme.js` now runs one rAF-throttled scroll handler for the sticky-menu shadow and
+  the back-to-top button instead of two separate scroll listeners.
+- The body-wide `MutationObserver` for quantity steppers is only attached on pages that
+  contain a `input.qty-input`; catalog/search grids no longer pay for it.
+
+### Known config levers (admin / hosting, not theme code)
+- `CommonSettings.EnableHtmlMinification` is **off** in the installed database; enabling
+  it (Admin → Settings → General → Minification) shrinks the ~70 KB homepage HTML.
+- ASP.NET Core response compression does not compress over HTTPS by default
+  (`EnableForHttps` is false); the CSS/JS bundles are Brotli-compressed by WebOptimizer,
+  but the HTML document itself is sent uncompressed. Enable IIS/MonsterASP dynamic
+  compression or a proxy-level Brotli layer to cover the HTML.
+
+## [Unreleased] — stabilization pass
+
+Stability/correctness fixes, light-mode completeness, de-branding cleanup, and a
+storefront richness pass. No performance or security changes in this pass (explicitly out
+of scope for this round).
+
+### Added — storefront richness (CSS + progressive JS only)
+- **Cart cross-sell rail**: `.cross-sells` gained its first rules in any sheet — editorial
+  title, 4/3-column grid and a phone snap rail. Also suppresses the legacy `.item-grid::after`
+  clearfix that was adding a phantom fifth track.
+- **Specification ledger**: `.spec-value` styled for the first time; keys move off
+  `--color-text-light` (below AA) to `--color-text-muted`, values use ink with tabular
+  figures, and groups are separated by rules instead of the inherited zebra/slab. Measured
+  5.22–17.80:1 across both themes. Values are `unicode-bidi: plaintext` so Latin
+  measurements keep their order on the RTL store ("38 mm brushed steel" no longer renders
+  as "mm brushed steel 38"), with the cell edge pinned so the ledger stays aligned.
+- **Sticky purchase bar** on the product page. Built from the real buy-box, with a proxy CTA
+  that forwards the click to nop's add-to-cart button — no duplicated ids, no form state, no
+  new copy. Shows after the buy-box is scrolled past, hides at the footer, never hides
+  while focused, and lifts the theme's back-to-top button clear of itself (it previously sat
+  behind the bar's 44px corner and was unclickable on phones). Visibility is measured
+  geometry rather than an intersection flag: on phones the gallery stacks above the buy-box,
+  so the bar used to appear at page load before the product had been seen; a jump or
+  restored scroll that crosses the buy-box without intersecting it now also raises it.
+- **Scroll reveal** for home editorial bands and the PDP dossier/collateral. Opt-in
+  `data-at-reveal`; only below-the-fold elements are armed, so there is no flash, and
+  reduced-motion/no-JS leave everything visible.
+- **Gallery zoom affordance**: cursor and corner magnifier keyed to the lightbox anchor, so
+  it appears only when the picture actually enlarges.
+
+### Fixed
+- **RTL price filter "Clear all"** collapsed the catalogue to the single cheapest price and
+  never recovered; a full reset is now the ascending `[min,max]` in both directions, with a
+  slider-init guard so clearing can't abort the catalogue refresh.
+- **Search autocomplete DOM-XSS**: result/"view all" links and thumbnails are built with DOM
+  APIs + `URLSearchParams`; the raw query is never spliced into HTML or an `href`; the search
+  URL is routed instead of hardcoded.
+- **Store logo restored**: new `Logo` view-component override renders the admin-uploaded logo
+  when configured, otherwise the Atelier wordmark.
+- **Mobile navigation works without JavaScript**: `.header-menu` carries `id="mobile-nav"` and
+  a `@media (scripting: none)` reveal; previously it depended on `theme.js`.
+- **Review stars restored** on the shared product card (shown when reviews exist).
+- **Checkout side rail** derives its step numbers from the real checkout steps (respects the
+  disable-billing-address option).
+- **Breadcrumb** double separator removed for the product breadcrumb.
+- **Footer block accordion** is scoped to the footer (no longer hijacks drawer headings).
+- **`aria-expanded`** is kept in sync on every trigger of a drawer (not just the first).
+- **Header count regex** handles Arabic-Indic digits (the RTL storefront no longer leaves
+  `(٣)` unformatted).
+- **Quantity stepper** buttons have accessible names and are no longer `aria-hidden` while
+  focusable.
+- **Light-mode contrast**: status colours (success/danger/warning/info) and accent are
+  re-tuned in `atelier.css` to meet WCAG AA as text on the ivory canvas. The resolved dark
+  palette is unchanged (verified).
+
+### Changed / de-branding
+- **Homepage feature-category** is now a documented, editable slug constant (matched by slug,
+  RTL/rename-safe) instead of a buried literal category name; hardcoded theme-name image paths
+  use the working theme name.
+- **Wordmark fallback finished**: a store with its own name no longer shows a stray
+  `ATELIER`; the header, footer and auth panels use the shared `Logo` component.
+- **`theme.json`** metadata corrected (removed the stale "Tailwind" / "built on DefaultClean"
+  claims; declares nopCommerce 4.90, hand-written token CSS, Obsidian Atelier identity, RTL).
+- **Demo assets and log moved out of the served theme**: the 20 orphan Atelier catalogue
+  images + `SOURCES.txt` now live in `_samples/ModernStore-atelier-demo-content/`; the
+  engineering log lives at the repo root (`ModernStore-ENGINEERING-LOG.md`). The theme folder
+  no longer publicly serves them.
+- Reverted an over-engineered attempt to move shared chrome primitives into the base sheet;
+  the cascade remains `styles → design-system → atelier` where `atelier.css` owns the identity
+  palette.
+
+### Documentation
+- Added this documentation set under `docs/modernstore/`.
+
+### Known limitations (not changed)
+- `preview.jpg` is still the stock nop image.
+- Some heavy POST partials (checkout `Opc*` step bodies, product-detail internals) and
+  low-traffic informational pages remain core-rendered and are styled by the design system
+  rather than overridden — this is intentional to protect nopCommerce form/AJAX contracts.
+- The base `styles.css` / `styles.rtl.css` remain forked from upstream (merge on nop upgrade).
+- Google Fonts is an external CDN dependency.
+
+### Owner actions required (not performed by tooling)
+- Rotate the API key that was exposed via `.qoder/settings.local.json`. (`.qoder/` is now
+  gitignored and was never tracked, so no untracking step remains.)
+- Review and commit the working-tree theme changes.

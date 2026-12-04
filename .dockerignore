@@ -1,4 +1,18 @@
 #################
+## Local-only data and tooling (not part of the image)
+#################
+.git/
+catalog-import/
+publish/
+tools/
+scripts/
+docs/
+nopCommerce_*_Source.zip
+stitch*
+screenshot*
+.env
+
+#################
 ## Visual Studio
 #################
 
@@ -169,6 +183,10 @@ src/Presentation/Nop.Web/App_Data/browscap.crawlersonly.xml
 src/Presentation/Nop.Web/App_Data/installedPlugins.json
 src/Presentation/Nop.Web/App_Data/plugins.json
 src/Presentation/Nop.Web/App_Data/dataSettings.json
+# Local runtime config (live connection strings). The dev stack supplies its own
+# connection/cache settings through compose environment variables and the installer.
+src/Presentation/Nop.Web/App_Data/appsettings.json
+src/Presentation/Nop.Web/App_Data/appsettings.*.json
 src/Presentation/Nop.Web/App_Data/TempUploads/*
 !src/Presentation/Nop.Web/App_Data/TempUploads/Index.htm
 src/Presentation/Nop.Web/App_Data/DataProtectionKeys/*

@@ -1,0 +1,7 @@
+{
+  "SystemName": "ModernStore",
+  "FriendlyName": "ModernStore (Obsidian Atelier)",
+  "SupportRTL": true,
+  "PreviewImageUrl": "~/Themes/ModernStore/preview.jpg",
+  "PreviewText": "ModernStore for nopCommerce 5.00 — a hand-written, token-based CSS design system (no build step) with a dark-first Obsidian Atelier identity and full RTL support. Swap the identity layer to rebrand per store."
+}
