@@ -232,5 +232,7 @@ src/AGENTS.md
 # local-only secrets for docker-compose.dev.yml
 .env
 
-# --- Elmorshedy catalog import image cache (local only) ---
-/catalog-import/images/
+# --- Elmorshedy catalog import data and image cache (local only) ---
+/catalog-import/
+__pycache__/
+*.py[cod]
