@@ -1,0 +1,119 @@
+﻿@using Nop.Core.Domain.Catalog
+@using Nop.Services.Helpers
+
+@inject CatalogSettings catalogSettings
+@inject IThemeContext themeContext
+@inject IUserAgentHelper userAgentHelper
+
+@{
+    Layout ="";
+    var themeName = await themeContext.GetWorkingThemeNameAsync();
+    var supportRtl = await Html.ShouldUseRtlThemeAsync();
+
+    //NopHtml.AppendCssFileParts inserts at index 0 (NopHtmlHelper._cssParts.Insert), so the
+    //cascade is emitted in REVERSE of the calls below. List lowest-priority first — the
+    //stylesheet that must win comes off the tongue last. Same idiom as DefaultClean/Head.cshtml.
+    //Effective render order: jquery-ui -> swiper -> styles -> design-system -> horology.
+    //Remember this helper inserts at index 0, so the LAST visual layer is registered FIRST.
+
+    //Horology identity layer. It re-tokens the design system to the card-catalogue
+    //world (dark cabinet, aged card stock, stamp red, drawer tabs) and re-voices the
+    //editorial surfaces (home, catalog, PDP, cart, checkout, account) on top.
+    NopHtml.AppendCssFileParts($"~/Themes/{themeName}/Content/css/horology.css");
+
+    //design system: design tokens, component overrides, responsive layout
+    NopHtml.AppendCssFileParts($"~/Themes/{themeName}/Content/css/design-system.css");
+
+    //add main CSS file (base theme styles — overridden by everything above)
+    NopHtml.AppendCssFileParts($"~/Themes/{themeName}/Content/css/styles{(supportRtl ? ".rtl" : "")}.css");
+
+    //add swiper css + script
+    //Core gates swiper on CatalogSettings.DisplayAllPicturesOnCatalogPages — the script in
+    //Views/Shared/_Root.Head.cshtml, the css in whichever Head.cshtml is active. The Slides
+    //widget zone emits `.swiper.nop-slider` and calls `new Swiper(...)` regardless of that
+    //setting, so with it off the store's hero rendered as an uninitialised stack of
+    //full-size banners. The css is ours to emit; the script only when core does not.
+    NopHtml.AppendCssFileParts("~/lib_npm/swiper/swiper-bundle.min.css");
+
+    //The homepage showcase rail is a Swiper instance of our own, so the bundle is
+    //needed there even when the catalog setting already suppressed core's copy.
+    var isHomePage = string.Equals(ViewContext.RouteData.Values["controller"] as string, "Home", StringComparison.OrdinalIgnoreCase)
+        && string.Equals(ViewContext.RouteData.Values["action"] as string, "Index", StringComparison.OrdinalIgnoreCase);
+
+    if (!catalogSettings.DisplayAllPicturesOnCatalogPages || isHomePage)
+    {
+        NopHtml.AppendScriptParts(ResourceLocation.Footer, "~/lib_npm/swiper/swiper-bundle.min.js");
+    }
+
+    //add jQuery UI css file (load first so our styles override it)
+    NopHtml.AppendCssFileParts("~/lib_npm/jquery-ui-dist/jquery-ui.min.css");
+
+    //theme interactions (sticky menu shadow, back-to-top, theme toggle)
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, $"~/Themes/{themeName}/Content/js/theme.js");
+
+    //Font stack, matching the AI Studio export: Cormorant Garamond carries
+    //display and headline roles; Plus Jakarta Sans carries prose, titles and
+    //uppercase labels; JetBrains Mono carries reference numbers and stamped
+    //metadata. Amiri and IBM Plex Sans Arabic are the Arabic fallbacks, so they
+    //are only requested on RTL stores.
+    var fontUrl = "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600"
+        + "&family=JetBrains+Mono:wght@400;500"
+        + "&family=Plus+Jakarta+Sans:wght@400;500;600;700";
+    if (supportRtl)
+        fontUrl += "&family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700";
+    fontUrl += "&display=swap";
+
+    //The hero is the LCP element on the homepage; preload it there only. AVIF is not
+    //served by the theme static-file handler (unknown extension, ServeUnknownFileTypes
+    //is false), so WebP is the responsive format the <picture> actually offers.
+    //isHomePage is declared above, with the swiper registration.
+    var heroImageBase = Url.Content($"~/Themes/{themeName}/Content/images/atelier/atelier-hero");
+    var heroPreloadSet = string.Join(", ", new[] { 640, 960, 1408 }.Select(width => $"{heroImageBase}-{width}.webp {width}w"));
+    var heroSizes = "(max-width: 767px) 100vw, 54vw";
+
+    //The webfont <link> and the theme script are emitted as markup below, NOT through
+    //NopHtml.AppendHeadCustomParts: _Root.Head.cshtml calls GenerateHeadCustom() before it
+    //renders this partial, so anything appended from here is already past the buffer and is
+    //silently dropped. (That is why the fonts never loaded.) Head.cshtml renders inside <head>
+    //after the stylesheets, which is still before the body paints.
+}
+
+@* Web fonts. Archivo = display + uppercase labels; Spectral = prose; Courier Prime =
+   reference numbers and stamped metadata; Cairo is the Arabic fallback (none of the
+   Latin faces ship Arabic glyphs, so the RTL layer swaps display and body roles to Cairo). *@
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+@* Load the font CSS without blocking first paint. display=swap keeps text visible
+   in the fallback face until the woff2 files arrive, so the editorial layout paints
+   immediately instead of waiting on a third-party round-trip. Emitted with Html.Raw
+   because WebOptimizer's LinkTagHelper otherwise rewrites a <link rel=stylesheet>
+   into a blocking link and moves it into the generated CSS bundle. *@
+@Html.Raw($"<link rel=\"stylesheet\" href=\"{fontUrl}\" media=\"print\" onload=\"this.media='all'\" />")
+<noscript>@Html.Raw($"<link rel=\"stylesheet\" href=\"{fontUrl}\" />")</noscript>
+
+@if (isHomePage)
+{
+    <link rel="preload" as="image" type="image/webp" imagesrcset="@heroPreloadSet" imagesizes="@heroSizes" fetchpriority="high" />
+}
+
+@* Applied before first paint so a returning visitor never sees the other theme flash.
+   Light is the default and the fallback: it is the store's identity (parchment and
+   stamp red), and the charcoal cabinet is the derived one. The storage key is
+   'horology-theme', matching the AI Studio export, and 'ms-theme' is still read so a
+   visitor who chose a mode under the previous build keeps it.
+   asp-location="None" is load-bearing: the global NopScriptTagHelper
+   moves unmarked inline scripts to the footer bundle, which painted a whole light page
+   before a returning visitor's dark choice could be restored. *@
+<script asp-location="None">
+    (function () {
+        var theme = 'light';
+        try {
+            if (window.localStorage) {
+                var stored = window.localStorage.getItem('horology-theme')
+                    || window.localStorage.getItem('ms-theme');
+                if (stored === 'dark' || stored === 'light') { theme = stored; }
+            }
+        } catch (e) { /* private mode or storage disabled: stay on the default */ }
+        document.documentElement.setAttribute('data-ms-theme', theme);
+    })();
+</script>

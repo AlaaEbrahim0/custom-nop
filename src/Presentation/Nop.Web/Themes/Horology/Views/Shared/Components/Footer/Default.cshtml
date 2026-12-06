@@ -1,0 +1,112 @@
+@model FooterModel
+
+@using Nop.Core
+@using Nop.Core.Domain.Tax
+@using Nop.Core.Domain.Topics
+
+@inject IWorkContext workContext
+
+@functions {
+    bool Rtl { get; set; }
+    string L(string en, string ar) => Rtl ? ar : en;
+}
+
+@* Horology footer override.
+
+   The base two-column footer is re-cut into a dispatch band, a brand /
+   navigation shelf, and the legal lower bar. Every functional piece is retained:
+   FooterMenu, SocialButtons, NewsLetterBox, tax/shipping note, copyright,
+   "Powered by nopCommerce", StoreThemeSelector and the Footer widget zone. *@
+
+@{
+    Rtl = await Html.ShouldUseRtlThemeAsync();
+    var footerStoreName = Model.StoreName?.Trim();
+    var usesThemeWordmark = string.IsNullOrEmpty(footerStoreName) ||
+        footerStoreName.Equals("Your store name", StringComparison.OrdinalIgnoreCase);
+    var footerBrandPrimary = usesThemeWordmark ? "HOROLOGY" : footerStoreName.ToUpperInvariant();
+    var footerBrandSecondary = usesThemeWordmark ? "WATCH HOUSE" : null;
+}
+<footer class="footer at-footer">
+    <section class="at-footer__dispatch">
+        <div class="at-footer__dispatch-copy">
+            <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @L("From the cabinet", "من الخزانة")</p>
+            <h2>@L("New filings & workshop notes.", "إضافات جديدة وملاحظات الورشة.")</h2>
+            <p>@L("Occasional correspondence on recent acquisitions, movement studies and the references behind the index. No noise.", "مراسلات متباعدة عن أحدث الاقتناءات ودراسات الحركات والمراجع التي يقوم عليها الفهرس. بلا ضجيج.")</p>
+        </div>
+        <div class="at-footer__dispatch-form">
+            @await Component.InvokeAsync(typeof(NewsLetterBoxViewComponent))
+        </div>
+    </section>
+
+    <section class="footer-upper at-footer__upper">
+        <div class="at-footer__brand">
+            <a href="@Url.RouteUrl(NopRouteNames.General.HOMEPAGE)" class="at-brand at-brand--footer" aria-label="@L("Horology", "هورولوجي")">
+                <svg class="at-brand__mark" viewBox="0 0 40 40" fill="none" aria-hidden="true" focusable="false">
+                    <circle cx="20" cy="20" r="15" stroke="currentColor" stroke-width="1.1" />
+                    <circle cx="20" cy="20" r="9.5" stroke="currentColor" stroke-width=".7" opacity=".7" />
+                    <circle cx="20" cy="20" r="2.2" fill="currentColor" />
+                    <path d="M20 3.5v4M20 32.5v4M3.5 20h4M32.5 20h4" stroke="currentColor" stroke-width="1.1" />
+                </svg>
+                <span class="at-brand__words">
+                    <span class="at-brand__primary">@footerBrandPrimary</span>
+                    @if (!string.IsNullOrEmpty(footerBrandSecondary))
+                    {
+                        <span class="at-brand__secondary">@footerBrandSecondary</span>
+                    }
+                </span>
+            </a>
+            <p class="at-footer__blurb">
+                @L("A working index of mechanical watches: references, movements and provenance, filed by hand and kept in order.",
+                   "فهرس عملي للساعات الميكانيكية: المراجع والحركات والمصدر، يُسجَّل يدويًا ويُحفظ مرتّبًا.")
+            </p>
+            <div class="footer-block follow-us at-footer__social">
+                <div class="social">
+                    <h2 class="title">@T("Footer.FollowUs")</h2>
+                    @await Component.InvokeAsync(typeof(SocialButtonsViewComponent))
+                </div>
+            </div>
+        </div>
+
+        @await Component.InvokeAsync(typeof(FooterMenuViewComponent))
+    </section>
+
+    <section class="footer-lower at-footer__lower">
+        <div class="footer-info at-footer__legal">
+            @* The store still carries the nopCommerce placeholder name; the wordmark
+               already falls back to the theme brand, so the legal line follows it
+               instead of printing "Your store name". *@
+            <span class="footer-disclaimer">@T("Content.CopyrightNotice", DateTime.Now.Year, usesThemeWordmark ? "Horology" : footerStoreName)</span>
+            @if (Model.DisplayTaxShippingInfoFooter)
+            {
+                var inclTax = await workContext.GetTaxDisplayTypeAsync() == TaxDisplayType.IncludingTax;
+                <span class="footer-tax-shipping">
+                    @T(inclTax ? "Footer.TaxShipping.InclTax" : "Footer.TaxShipping.ExclTax", await NopUrl.RouteTopicUrlAsync("shippinginfo"))
+                </span>
+            }
+        </div>
+        @if (!Model.HidePoweredByNopCommerce)
+        {
+            <div class="footer-powered-by">
+                @L("Powered by", "مدعوم بـ") <a href="@(OfficialSite.Main)" target="_blank" @(Model.IsHomePage ? string.Empty : "rel=nofollow")>nopCommerce</a>
+            </div>
+        }
+        @await Component.InvokeAsync(typeof(StoreThemeSelectorViewComponent))
+    </section>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.Footer, additionalData = Model })
+</footer>
+
+<script asp-location="Footer">
+    $(function () {
+        // Collapse footer blocks into a tap-to-open list on small screens. Scoped to
+        // .footer because the original document-wide $('.block .title') also matched the
+        // account-navigation and catalog-filter drawer headings (both are .block .title
+        // living in _Header/_ColumnsTwo), so a slide animation fought theme.js's drawer
+        // state and the <h2> had no keyboard affordance. Breakpoint aligned to the
+        // theme's 1024px (was the unrelated core 1001px).
+        $('.footer .block > .title').on('click', function () {
+            if (window.innerWidth < 1024) {
+                $(this).siblings('.listbox').slideToggle('slow');
+            }
+        });
+    });
+</script>
