@@ -1,0 +1,130 @@
+@model ContactUsModel
+
+@* Horology override of Views/Common/ContactUs.cshtml.
+
+   The base view stacks a 62ch column under the masthead, which leaves half the
+   page empty at desktop widths and centres a one-column form in it. This recut
+   keeps the same order — topic block, widget zone, result / form — but puts the
+   topic block and the desk notes in an editorial rail beside the enquiry form.
+
+   Must not drift: @model, Layout, the title parts and page class, the
+   TopicBlockViewComponent for the "ContactUs" system name, the ContactUsTop and
+   ContactUsBottom widget zones, the SuccessfullySent / Model.Result branch, the
+   form's asp-route, the asp-validation-summary, every asp-for /
+   asp-validation-for / placeholder / class on the fields (FullName, Email,
+   optional Subject, Enquiry), the nop-required tags, the
+   _ContactFormAttributes partial, nop-captcha, and the submit button's
+   name="send-email" with class button-1 contact-us-button. *@
+
+@{
+    Layout = "_ColumnsOne";
+
+    //title
+    NopHtml.AddTitleParts(T("PageTitle.ContactUs").Text);
+    //page class
+    NopHtml.AppendPageCssClassParts("html-contact-page");
+
+}
+
+<div class="page contact-page at-contact">
+    <header class="at-contact__head">
+        <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @T("Horology.Contact.ClientDesk")</p>
+        <h1 class="at-contact__title">@T("PageTitle.ContactUs")</h1>
+        <p class="at-contact__lede">
+            @T("Horology.Contact.WriteToTheHouseAboutAReferenceA")
+        </p>
+    </header>
+
+    <div class="page-body at-contact__grid">
+        <aside class="at-contact__rail">
+            @await Component.InvokeAsync(typeof(TopicBlockViewComponent), new { systemName = "ContactUs" })
+
+            <ul class="at-contact__notes">
+                <li>
+                    <span class="at-contact__notes-index">01</span>
+                    <span class="at-contact__notes-body">
+                        <strong>@T("Horology.Contact.OneWorkingDay")</strong>
+                        @T("Horology.Contact.RepliesLeaveTheDeskWithinOne")
+                    </span>
+                </li>
+                <li>
+                    <span class="at-contact__notes-index">02</span>
+                    <span class="at-contact__notes-body">
+                        <strong>@T("Horology.Contact.ReferencesWelcome")</strong>
+                        @T("Horology.Contact.IncludeAReferenceOrCaseNumberAndWe")
+                    </span>
+                </li>
+                <li>
+                    <span class="at-contact__notes-index">03</span>
+                    <span class="at-contact__notes-body">
+                        <strong>@T("Horology.Contact.HeldInConfidence")</strong>
+                        @T("Horology.Contact.CorrespondenceStaysWithTheDeskAnd")
+                    </span>
+                </li>
+            </ul>
+        </aside>
+
+        <div class="at-contact__main">
+            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ContactUsTop, additionalData = Model })
+
+            @if (Model.SuccessfullySent)
+            {
+                <div class="result at-contact__result">
+                    @Model.Result
+                </div>
+            }
+            else
+            {
+                <form asp-route="@NopRouteNames.General.CONTACT_US" method="post" class="at-contact__form">
+                    <div asp-validation-summary="ModelOnly" class="message-error"></div>
+                    <section class="fieldset">
+                        <div class="form-fields">
+                            <div class="inputs">
+                                <label asp-for="FullName" asp-postfix=":"></label>
+                                <input asp-for="FullName" placeholder="@T("ContactUs.FullName.Hint")" class="fullname" />
+                                <nop-required />
+                                <span asp-validation-for="FullName"></span>
+                            </div>
+                            <div class="inputs">
+                                <label asp-for="Email" asp-postfix=":"></label>
+                                <input asp-for="Email" placeholder="@T("ContactUs.Email.Hint")" class="email" />
+                                <nop-required />
+                                <span asp-validation-for="Email"></span>
+                            </div>
+                            @if (Model.SubjectEnabled)
+                            {
+                                <div class="inputs">
+                                    <label asp-for="Subject" asp-postfix=":"></label>
+                                    <input asp-for="Subject" placeholder="@T("ContactUs.Subject.Hint")" class="subject" />
+                                    <nop-required />
+                                    <span asp-validation-for="Subject"></span>
+                                </div>
+                            }
+                            <div class="inputs">
+                                <label asp-for="Enquiry" asp-postfix=":"></label>
+                                <textarea asp-for="Enquiry" placeholder="@T("ContactUs.Enquiry.Hint")" class="enquiry"></textarea>
+                                <nop-required />
+                                <span asp-validation-for="Enquiry"></span>
+                            </div>
+
+                            @if (Model.ContactFormAttributes.Count > 0)
+                            {
+                                @await Html.PartialAsync("_ContactFormAttributes", Model.ContactFormAttributes)
+                            }
+
+                            @if (Model.DisplayCaptcha)
+                            {
+                                <nop-captcha />
+                            }
+                        </div>
+                    </section>
+                    <section class="buttons">
+                        <button type="submit" name="send-email" class="button-1 contact-us-button">@T("ContactUs.Button")</button>
+                    </section>
+                </form>
+            }
+
+            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ContactUsBottom, additionalData = Model })
+        </div>
+    </div>
+</div>

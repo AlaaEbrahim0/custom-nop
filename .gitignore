@@ -225,12 +225,14 @@ src/AGENTS.md
 /screenshot-*.png
 
 # --- Working notes (contain local absolute paths) ---
-/ModernStore-ENGINEERING-LOG.md
+/Horology-ENGINEERING-LOG.md
 # one-off seeding tool + DB backups (local only)
 /tools/nopseed/
 
 # local-only secrets for docker-compose.dev.yml
 .env
 
-# --- Elmorshedy catalog import image cache (local only) ---
-/catalog-import/images/
+# --- Elmorshedy catalog import data and image cache (local only) ---
+/catalog-import/
+__pycache__/
+*.py[cod]

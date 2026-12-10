@@ -1,4 +1,4 @@
-# Local dev stack for ModernStore: NopCommerce web + SQL Server + Redis.
+# Local dev stack for Horology: nopCommerce web + SQL Server + Redis.
 # Needs a local .env with SA_PASSWORD=<your local sa password>; it is gitignored so this file can
 # be committed without publishing a database password.
 # Usage:
