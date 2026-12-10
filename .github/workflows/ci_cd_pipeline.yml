@@ -71,12 +71,10 @@ jobs:
   deploy:
     name: Publish and deploy to MonsterASP.net (WebDeploy)
     needs: [build]
-    # Production deploys are initiated deliberately via workflow_dispatch.
-    # Automatic deploys on push to main are enabled by the repo variable
-    # AUTO_DEPLOY_MONSTERASP once the first manual deployment is verified.
+    # Pushes to main deploy automatically; workflow_dispatch can still opt out.
     if: >-
-      (github.event_name == 'workflow_dispatch' && inputs.deploy_to_production) ||
-      (github.event_name == 'push' && vars.AUTO_DEPLOY_MONSTERASP == 'true')
+      github.event_name == 'push' ||
+      (github.event_name == 'workflow_dispatch' && inputs.deploy_to_production)
     runs-on: windows-latest
     environment: production
     env:
