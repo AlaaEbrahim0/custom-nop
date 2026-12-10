@@ -1,18 +1,18 @@
 # Production deployment recovery plan
 
 ## Overview
-Make every production deploy select the shipped Horology theme, disable customer theme switching, and catch the previous Razor compilation failure during post-deploy verification.
+Keep both Horology and nopCommerce's DefaultClean theme in the production package, and catch stale/incompatible theme rendering during post-deploy verification. Production theme choice stays manual.
 
 ## Task list
-1. Update production `Setting` rows using the existing SQL connection secret; require both expected rows and verify values.
-2. Strengthen the deployment probe to confirm the Horology theme is rendered and fail visibly on HTTP errors.
+1. Require both themes in publish output; do not change production DB settings.
+2. Strengthen the deployment probe to confirm Horology renders when selected and fail visibly on HTTP errors.
 3. Validate workflow syntax, build, commit, push, and inspect resulting GitHub Actions publish/deploy run and production response.
 
 ## Risks
-- The workflow writes two production settings. Update only exact setting names and fail unless each already exists.
-- Production can remain unhealthy if the host deploy fails after settings update; preserve the deployment logs and report exact failing step.
+- Stale `ModernStore` content may remain on host; it must not be selected because its views target removed 5.00 APIs.
+- Production verification expects the operator to select Horology before deploy verification succeeds.
 
 ## Acceptance
 - Main push runs publish/deploy job.
-- Production settings select Horology and disallow theme switching.
+- Both themes exist in publish output, with no production DB writes by workflow.
 - CI deployment probe verifies HTTP 200 and Horology output; run logs show deployment completion.

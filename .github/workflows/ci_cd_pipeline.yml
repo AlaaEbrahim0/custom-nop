@@ -209,6 +209,9 @@ jobs:
           if (-not (Test-Path ./publish/Themes/Horology)) {
             throw "Themes/Horology is missing from publish output; the storefront theme would not deploy."
           }
+          if (-not (Test-Path ./publish/Themes/DefaultClean)) {
+            throw "Themes/DefaultClean is missing from publish output; the nopCommerce default theme must remain available."
+          }
 
           # The SDK replaces %LAUNCHER_PATH%/%LAUNCHER_ARGS% at publish time. If they survive, IIS
           # tries to launch a literal "%LAUNCHER_PATH%" and the site 500.19s before the app starts.
@@ -247,62 +250,6 @@ jobs:
           }
 
           Write-Host "Publish output verified: x86 DLL runtime, in-process, launcher tokens expanded, plugins and theme present, store configured."
-
-      - name: Select Horology as production theme
-        shell: pwsh
-        env:
-          NOP_CONNECTION_STRING: ${{ secrets.NOP_PRODUCTION_CONNECTION_STRING }}
-        run: |
-          # The production DB retained ModernStore from the previous nopCommerce version.
-          # Those runtime-compiled views reference models and widget zones removed in 5.00.
-          # Update before WebDeploy takes the app offline, so its restart reads these settings.
-          $sqlClient = Join-Path (Get-Location) 'src/Presentation/Nop.Web/bin/Release/net10.0/Microsoft.Data.SqlClient.dll'
-          if (-not (Test-Path $sqlClient)) {
-            throw 'Published Microsoft.Data.SqlClient.dll is missing; cannot safely update production theme settings.'
-          }
-          Add-Type -Path $sqlClient
-          $connection = [Microsoft.Data.SqlClient.SqlConnection]::new($env:NOP_CONNECTION_STRING)
-          try {
-            $connection.Open()
-            $command = $connection.CreateCommand()
-            $command.CommandText = @'
-          UPDATE dbo.Setting
-          SET Value = CASE Name
-            WHEN 'storeinformationsettings.defaultstoretheme' THEN 'Horology'
-            WHEN 'storeinformationsettings.allowcustomertoselecttheme' THEN 'False'
-          END
-          WHERE Name IN (
-            'storeinformationsettings.defaultstoretheme',
-            'storeinformationsettings.allowcustomertoselecttheme'
-          );
-          SELECT @@ROWCOUNT;
-          '@
-            $updated = [int]$command.ExecuteScalar()
-            if ($updated -ne 2) {
-              throw "Expected to update exactly two production theme settings; updated $updated. Check setting names before retrying."
-            }
-
-            $command.CommandText = @'
-          SELECT Name, Value FROM dbo.Setting
-          WHERE Name IN (
-            'storeinformationsettings.defaultstoretheme',
-            'storeinformationsettings.allowcustomertoselecttheme'
-          );
-          '@
-            $reader = $command.ExecuteReader()
-            $settings = @{}
-            while ($reader.Read()) { $settings[$reader.GetString(0)] = $reader.GetString(1) }
-            $reader.Close()
-            if ($settings['storeinformationsettings.defaultstoretheme'] -ne 'Horology' -or
-                $settings['storeinformationsettings.allowcustomertoselecttheme'] -ne 'False') {
-              throw 'Production theme settings did not verify as Horology / False.'
-            }
-            Write-Host 'Production theme settings verified: Horology; customer theme selection disabled.'
-          }
-          finally {
-            if ($connection.State -ne [System.Data.ConnectionState]::Closed) { $connection.Close() }
-            $connection.Dispose()
-          }
 
       - name: Deploy to MonsterASP.net via WebDeploy
         shell: pwsh

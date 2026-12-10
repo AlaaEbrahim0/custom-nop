@@ -1,3 +1,4 @@
-- [ ] Update production theme settings in deploy workflow, exact-match and verify.
-- [ ] Require successful Horology storefront response after deployment.
+- [x] Keep production theme selection manual; do not update production database.
+- [x] Require Horology and DefaultClean themes in publish output.
+- [x] Require successful Horology storefront response after deployment.
 - [ ] Validate, commit, push, and verify production run.
