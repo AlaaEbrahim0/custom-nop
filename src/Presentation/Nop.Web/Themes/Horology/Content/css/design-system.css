@@ -7343,7 +7343,7 @@ select,
 
 .ms-address-card,
 .ms-linked-card,
-.address-item {
+.address-item:not(.estimate-shipping-row-item) {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -9433,24 +9433,46 @@ select,
 
 .estimate-shipping-row-item.address-item,
 .estimate-shipping-row-item.shipping-item {
-  flex: 1 1 140px;
+  flex: 1 1 0;
+}
+
+.estimate-shipping-popup .estimate-shipping-row.shipping-address > .estimate-shipping-row-item.address-item {
+  padding: 0;
 }
 
 .estimate-shipping-address-control {
+  flex: 1 1 auto;
   width: 100%;
+  min-width: 0;
   min-height: 40px;
+}
+
+.estimate-shipping-popup .estimate-shipping-row-item.address-item > .estimate-shipping-row {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0;
+}
+
+.estimate-shipping-popup .estimate-shipping-row-item.address-item .required {
+  flex: none;
 }
 
 .shipping-options {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  /* The core 200px cap leaves room for barely one option once the header is
+     drawn; 336px fits the usual four-rate list before it starts to scroll. */
+  max-height: 336px;
 }
 
+/* Header and option rows share one column rhythm: 35px radio, then three equal
+   tracks. The core sheet gives shipping cells a 120/140px flex-basis and a 10px
+   left padding on every sibling, which made the header shrink to half width,
+   wrap, and drift away from the values underneath. */
 .shipping-options-header {
-  display: flex;
-  gap: var(--space-3);
-  padding: 0 var(--space-3) var(--space-2);
+  display: block;
+  padding: var(--space-2) calc(var(--space-3) + 1px);
   border-block-end: 1px solid var(--color-border);
   font-size: var(--font-size-xs);
   letter-spacing: 0.04em;
@@ -9458,15 +9480,39 @@ select,
   color: var(--color-text-light);
 }
 
+.shipping-options-header .estimate-shipping-row {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
 .shipping-options-header .estimate-shipping-row-item-radio {
-  width: 22px;
-  flex: none;
+  flex: 0 0 35px;
+  width: auto;
+}
+
+.shipping-options .estimate-shipping-row-item.shipping-item {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-inline: 0;
+}
+
+.shipping-options .estimate-shipping-row-item.shipping-header-item {
+  padding-block: 0;
+  border-block-end: 0;
+  align-self: center;
 }
 
 .shipping-options-body {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+}
+
+/* The body gap already spaces the rate cards; the core rule adds another 12px
+   top margin between rows and pushes the last option out of the scroll box. */
+.shipping-options-body .estimate-shipping-row + .estimate-shipping-row {
+  margin-top: 0;
 }
 
 .shipping-options-body .estimate-shipping-row {
@@ -9493,10 +9539,6 @@ select,
   width: 18px;
   height: 18px;
   margin: 0;
-}
-
-.shipping-item.shipping-header-item {
-  flex: 1 1 120px;
 }
 
 @media (max-width: 639.98px) {
