@@ -29,16 +29,23 @@ LanguageId)`, where `LocaleKeyGroup` is the **entity class name** (`Topic`,
 
 ---
 
-## 2. The four committed artefacts
+## 2. The committed artefacts
 
-All under `scripts/localization/` and `App_Data/Localization/`:
+All under `scripts/localization/`:
 
 | File | Contents | Rows |
 | --- | --- | --- |
-| `App_Data/Localization/ar-EG.nopres.xml` | nop language-pack XML — the canonical, admin-importable pack | 2,615 |
+| `scripts/localization/ar-EG.nopres.xml` | nop language-pack XML — the canonical, admin-importable pack | 2,615 |
 | `scripts/localization/ar-eg-resources.sql` | same pack as idempotent SQL (generated from the XML) | 2,615 |
+| `scripts/localization/en-horology-resources.sql` | the 129 theme keys in **English** (see §3) | 129 |
 | `scripts/localization/ar-eg-localized-entities.sql` | record names/titles/bodies | 348 |
 | `scripts/localization/ar-eg-message-templates.sql` | all 54 active email templates | 108 |
+
+> **The pack deliberately lives in `scripts/localization/`, not in
+> `App_Data/Localization/`.** nop's installer (`InstallLanguagesAsync`) imports
+> *every* `*.nopres.xml` in `App_Data/Localization/` into the **default** language.
+> A pack parked there would be silently imported as English on a fresh install.
+> Keep it out of that folder; import it via the admin instead.
 
 The XML is the source of truth for string resources; the SQL file is generated
 from it so a fresh dev database can be localized in one command. If you edit the
@@ -50,7 +57,7 @@ XML, regenerate the SQL (§5).
 PW=$(docker exec atelier_web sh -c 'sed -n 3p /app/App_Data/appsettings.json' \
       | sed -E 's/.*Password=([^;]*);.*/\1/')
 
-for f in ar-eg-resources ar-eg-localized-entities ar-eg-message-templates; do
+for f in ar-eg-resources en-horology-resources ar-eg-localized-entities ar-eg-message-templates; do
   docker cp scripts/localization/$f.sql atelier_db:/tmp/$f.sql
   docker exec atelier_db /opt/mssql-tools18/bin/sqlcmd \
     -S localhost -U sa -P "$PW" -C -d nopcommerce -i /tmp/$f.sql
@@ -71,10 +78,21 @@ afterwards (`Admin → System → Clear cache`).
 
 ## 3. Theme keys (`Horology.*`)
 
-The theme's own copy is namespaced `Horology.<Area>.<PascalSlug>` — 136 keys,
-verified to collide with no existing nop key. Areas are `Home`, `Catalog`,
-`Product`, `Checkout`, `Account`, `Contact`, `Header`, `Footer`, `Wishlist`,
-`Shared`.
+The theme's own copy is namespaced `Horology.<Area>.<PascalSlug>` — 129 unique keys
+(136 call sites; 7 strings are reused), verified to collide with no existing nop key.
+
+**Every published language needs these keys.** Because the theme now resolves copy
+through `@T()`, a language without them renders the raw key. That is why
+`en-horology-resources.sql` exists: it seeds the English storefront. If you add a
+third language, it needs the theme keys too — not just the nop corpus.
+
+**Keys are stored lowercase.** nop's importer writes `name.ToLowerInvariant()` and
+`GetResourceAsync` lowercases the lookup key, so the committed SQL lowercases on
+insert (the XML keeps PascalCase, matching nop's own shipped pack). Without this the
+data only works on a case-insensitive collation.
+
+Areas are `Home`, `Catalog`, `Product`, `Checkout`, `Account`, `Contact`, `Header`,
+`Footer`, `Wishlist`, `Shared`.
 
 ```cshtml
 @* plain label *@
@@ -97,7 +115,7 @@ helpers are gone; use `@T()` and edit the resource.
 
 ## 4. Adding a third language
 
-1. **Copy the pack.** `cp App_Data/Localization/ar-EG.nopres.xml fr-FR.nopres.xml`,
+1. **Copy the pack.** `cp scripts/localization/ar-EG.nopres.xml fr-FR.nopres.xml`,
    then replace each `<Value>` with the new translation. Keep every
    `Name="..."` unchanged — those are the keys.
 2. **Keep placeholders.** `{0}`, `{1}` … must survive verbatim.
@@ -106,6 +124,8 @@ helpers are gone; use `@T()` and edit the resource.
    `ar-eg-message-templates.sql`, swap the `LanguageId`, and translate the values.
    These are not covered by the language pack — countries, topics and emails stay
    in the old language otherwise.
+   The theme keys (`Horology.*`) **are** in the pack, so a full copy of
+   `ar-EG.nopres.xml` covers them; only `en-horology-resources.sql` is English-only.
 5. **Verify** with the raw-key crawl in §6.
 
 For a right-to-left language other than Arabic, the theme's RTL CSS is keyed on
@@ -118,7 +138,7 @@ For a right-to-left language other than Arabic, the theme's RTL CSS is keyed on
 ```bash
 python3 - <<'PY'
 import xml.etree.ElementTree as ET
-root = ET.parse('src/Presentation/Nop.Web/App_Data/Localization/ar-EG.nopres.xml').getroot()
+root = ET.parse('src/Presentation/Nop.Web/scripts/localization/ar-EG.nopres.xml').getroot()
 rows = [(r.get('Name'), r.find('Value').text or '') for r in root.findall('LocaleResource')]
 print(len(rows), 'resources')   # feed these into the same INSERT ... #pack pattern
 PY

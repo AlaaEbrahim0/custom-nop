@@ -37,9 +37,9 @@ language-specific code in the views. Verified by crawling 21 public and 8
 authenticated pages for raw resource keys: **0 found**.
 
 ### Added — translation data
-- `App_Data/Localization/ar-EG.nopres.xml` — 2,615 locale string resources in nop's
+- `scripts/localization/ar-EG.nopres.xml` — 2,615 locale string resources in nop's
   native language-pack format (admin-importable). Covers all 2,484 public nop keys
-  plus 136 theme keys.
+  plus 129 theme keys (136 call sites).
 - `scripts/localization/ar-eg-resources.sql` — the same pack as idempotent SQL,
   generated from the XML, for seeding a fresh database in one command.
 - `scripts/localization/ar-eg-localized-entities.sql` — 348 `LocalizedProperty`
@@ -51,6 +51,29 @@ authenticated pages for raw resource keys: **0 found**.
   active email templates (subject + body). Tokens (`%Order.OrderNumber%`),
   `%if (...) … endif%` control flow and HTML are preserved verbatim; verified by
   diffing token and tag multisets against the English originals.
+- `scripts/localization/en-horology-resources.sql` — the 129 theme keys in English.
+  Required, not optional: moving the theme's copy into `@T()` means *every*
+  published language must define those keys, or the English storefront renders
+  them raw. Caught by crawling the English storefront, which had 41–58 raw keys
+  per page before this file existed.
+
+### Fixed — nop architecture compatibility
+Three defects found by auditing the localization against nop's own code rather
+than assuming it was fine:
+
+- **Pack moved out of `App_Data/Localization/`.** nop's installer
+  (`InstallLanguagesAsync`) imports *every* `*.nopres.xml` in that folder into the
+  **default** language. `ar-EG.nopres.xml` sitting there would have been imported
+  as English on a fresh install. It now lives in `scripts/localization/` and is
+  applied via Admin → Languages → Import.
+- **Resource keys stored lowercase.** `LoadLocaleResourcesFromStream` calls
+  `name.ToLowerInvariant()` and `GetResourceAsync` lowercases the lookup key, so
+  nop's 7,832 built-in keys are all lowercase. The generated SQL wrote PascalCase,
+  which only worked because this database's collation is case-insensitive. The SQL
+  now lowercases on insert (and normalizes existing rows); the XML keeps PascalCase,
+  matching nop's own shipped pack.
+- **English theme keys were missing.** Covered above — this was a real regression
+  introduced by the localization, not a pre-existing gap.
 
 Note: the 856 pre-existing Arabic-language rows contained **English text** (zero
 Arabic script), so the pack translates the full 2,484-key public corpus rather than
@@ -81,7 +104,9 @@ filling gaps in a partial translation.
 
 ### Verified
 - 0 raw resource keys across `/`, catalog, cart, login, register, contact, checkout
-  and the 8 authenticated customer pages.
+  and the 8 authenticated customer pages — in **both** Arabic and English.
+- Theme keys symmetric across languages: 129 in each, 0 one-sided.
+- All four SQL scripts re-run against the live DB produce identical row counts.
 - Contact form submits and the queued email renders with an Arabic subject and body.
 - Registration and login validation messages render in Arabic.
 - `<html lang="ar" dir="rtl">` with no horizontal overflow (`scrollWidth ==

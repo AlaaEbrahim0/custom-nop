@@ -1,6 +1,6 @@
 -- Arabic (ar-EG, LanguageId = 2) localization of nopCommerce *entities*.
 --
--- Locale string resources live in App_Data/Localization/ar-EG.nopres.xml and are
+-- Locale string resources live in scripts/localization/ar-EG.nopres.xml and are
 -- imported through the admin language-pack import. Everything in this file is a
 -- LocalizedProperty row instead: names/titles/bodies of records the admin edits
 -- (categories, countries, topics, menus, ...), which nop resolves through
