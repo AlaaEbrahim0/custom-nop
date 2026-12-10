@@ -5,14 +5,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## What this is
 
 A customized **nopCommerce 5.00.2** storefront: .NET 10 / ASP.NET Core / Razor, SQL Server
-(Redis optional). The product is the **ModernStore** theme ("Obsidian Atelier" identity), layered
-on unmodified nopCommerce.
+(Redis optional). The product is the **Horology** theme, a watch-house storefront, layered
+on unmodified nopCommerce. It is the only theme customers can see.
 
 Upstream nopCommerce is vendored under `src/Libraries`, non-theme `src/Presentation`, and
 `src/Plugins`. **Never edit upstream** — all customization lives in
-`src/Presentation/Nop.Web/Themes/ModernStore/`.
+`src/Presentation/Nop.Web/Themes/Horology/`.
 
-`README.md` is the human overview; `docs/modernstore/` is the accurate theme documentation.
+`README.md` is the human overview; `docs/horology/` is the accurate theme documentation.
 `PRODUCT.md` holds binding product/design constraints for UI work.
 
 ## Commands
@@ -36,7 +36,7 @@ dotnet run --project src/Presentation/Nop.Web
 docker compose -f docker-compose.dev.yml up --build -d
 
 # Theme checks (no build step); clear WebOptimizer cache after CSS edits
-node --check src/Presentation/Nop.Web/Themes/ModernStore/Content/js/theme.js
+node --check src/Presentation/Nop.Web/Themes/Horology/Content/js/theme.js
 rm -rf src/Presentation/Nop.Web/wwwroot/bundles/*
 ```
 
@@ -85,7 +85,7 @@ rm -rf src/Presentation/Nop.Web/wwwroot/bundles/*
   direction-specific effects.
 - **Keep dev files out of `Themes/**`** — nop publishes and serves the whole theme folder.
 - **Tests** are upstream NUnit only; there is no committed visual harness — verify storefront
-  flows manually (checklist in `docs/modernstore/DEVELOPMENT.md`).
+  flows manually (checklist in `docs/horology/DEVELOPMENT.md`).
 - **Frontend work must honour `PRODUCT.md`:** dark-first Obsidian Atelier identity, AA contrast,
   full RTL, upgrade compatibility, no invented commerce claims.
 - **Secrets:** `.env` and `App_Data/appsettings.json` are gitignored; never commit them.
@@ -98,8 +98,8 @@ CLAUDE.md                       ← this file (Claude Code)
 AGENTS.md / src/AGENTS.md       ← XERJ code-search notes
 README.md                       ← human overview (partly stale)
 PRODUCT.md                      ← product/design constraints (binding for UI)
-docs/modernstore/               ← accurate theme docs (architecture, design system,
+docs/horology/               ← accurate theme docs (architecture, design system,
                                   components, customization, install, development,
                                   troubleshooting, verification)
-ModernStore-ENGINEERING-LOG.md  ← internal decision/engineering history
+Horology-ENGINEERING-LOG.md  ← internal decision/engineering history
 ```

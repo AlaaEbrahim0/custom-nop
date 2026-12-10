@@ -1,13 +1,13 @@
 /*
  * ═══════════════════════════════════════════════════════════════════
  * NOPCOMMERCE DESIGN SYSTEM — design-system.css
- * Version: 2.0  |  Theme: ModernStore
+ * Version: 2.0  |  Theme: Horology
  * Palette: premium dark spec (CommerCN / shadcn token conventions)
  * ═══════════════════════════════════════════════════════════════════
  *
  * Components here inherit from CSS custom properties in :root. NOTE: horology.css loads
- * AFTER this file and re-points the brand palette (--color-brand-*-rgb) to the Obsidian
- * Atelier champagne ramp, so to change the store's brand colour, edit horology.css's
+ * AFTER this file and re-points the brand palette (--color-brand-*-rgb) to the Horology
+ * champagne ramp, so to change the store's brand colour, edit horology.css's
  * :root — editing the brand values here has no visible effect. There is no build step.
  * ═══════════════════════════════════════════════════════════════════
  */
@@ -70,7 +70,7 @@
   --color-link-hover:  var(--color-brand-200);
   --color-primary-text: var(--color-brand-300);
 
-  /* Surfaces — Obsidian tiers: canvas #030407 → obsidian-deep #090A0F cards →
+  /* Surfaces — dark tiers: canvas #030407 → deep #090A0F cards →
      titanium #0F1117 popovers/badges → slate #161922/#1E222D hovers. */
   --color-bg-page:     #030407;   /* body canvas (canvas-black) */
   --color-bg:          #090A0F;   /* header, cards, footer, table rows */
@@ -148,7 +148,7 @@
   --header-height: 80px;
 
   /* --- Borders & Radii --- */
-  /* Obsidian shape language is razor-technical: 4px controls, 8px cards,
+  /* The shape language is razor-technical: 4px controls, 8px cards,
      12px panels/modals. Pills stay for badges, chips and status dots. */
   --radius-sm:  0.25rem;   /* 4px */
   --radius:     0.25rem;   /* buttons, inputs */
@@ -11188,7 +11188,7 @@ input.textbox {
 
 
 /* ─────────────────────────────────────────────
-   26. OBSIDIAN STRUCTURE — Stitch design layer
+   26. STORE STRUCTURE — Stitch design layer
    (glass header, pill nav, razor cards, glow CTAs,
     frosted drawer — deltas over the token system)
    ───────────────────────────────────────────── */
@@ -11461,7 +11461,7 @@ textarea::placeholder {
   box-shadow: var(--shadow-lg);
 }
 
-/* --- Footer: obsidian band, display micro-labels --- */
+/* --- Footer: dark band, display micro-labels --- */
 .footer { background-color: var(--color-bg); }
 
 .footer .block .title,

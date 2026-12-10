@@ -1,6 +1,8 @@
-﻿# ModernStore — Customized nopCommerce Storefront
+﻿# Horology — nopCommerce 5.00 Watch Store
 
-A production-ready, customized nopCommerce 5.00 storefront featuring the **Obsidian Atelier** design system — a hand-written, token-based CSS architecture (no build step) with dark-first identity, full RTL/Arabic support, and a clean customization layer that preserves upstream upgrade compatibility.
+A production nopCommerce 5.00 storefront built for a single purpose: **selling watches**. It runs one custom theme, **Horology** — a hand-written, token-based CSS architecture (no build step) with a dark-first identity, full RTL/Arabic support, and a clean customization layer that preserves upstream upgrade compatibility.
+
+> **One store, one theme.** `Horology` is the only theme customers can ever see. `DefaultClean` remains in the tree solely as the untouched upstream baseline that upgrades diff against, and `AllowCustomerToSelectTheme` is off.
 
 ---
 
@@ -33,7 +35,7 @@ and use these names:
 | **Database** | SQL Server | 2019+ / Express | Primary data store (LocalDB for dev) |
 | **Cache** | Redis | 7-alpine | Distributed cache, session, signalR |
 | **Frontend** | Razor Pages / ViewComponents | — | Server-rendered UI |
-| **Styling** | Hand-written CSS (3-layer) | — | `styles.css` → `design-system.css` → `atelier.css` |
+| **Styling** | Hand-written CSS (3-layer) | — | `styles.css` → `design-system.css` → `horology.css` |
 | **CSS Architecture** | Custom Properties (CSS Variables) | — | Design tokens, semantic aliases, dark/light modes |
 | **JavaScript** | Vanilla ES5 (IIFE) | — | `theme.js` (688 lines, no dependencies) |
 | **Fonts** | Google Fonts CDN | — | Playfair Display, Inter, Plus Jakarta Sans, Cairo (Arabic) |
@@ -57,7 +59,7 @@ nopCommerce/
 │   │   ├── Nop.Web/                 # Main web application
 │   │   │   ├── Themes/
 │   │   │   │   ├── DefaultClean/    # Upstream reference theme (unmodified)
-│   │   │   │   └── ModernStore/     # CUSTOM THEME — all customization lives here
+│   │   │   │   └── Horology/        # THE THEME — all customization lives here
 │   │   │   │       ├── theme.json              # Theme manifest (SystemName, RTL support)
 │   │   │   │       ├── preview.jpg             # Admin theme picker thumbnail
 │   │   │   │       ├── Content/
@@ -65,10 +67,10 @@ nopCommerce/
 │   │   │   │       │   │   ├── styles.css           # Upstream base (9301 lines)
 │   │   │   │       │   │   ├── styles.rtl.css       # Upstream RTL base (9367 lines)
 │   │   │   │       │   │   ├── design-system.css    # Token layer + components (12083 lines)
-│   │   │   │       │   │   ├── atelier.css          # Identity layer (10613 lines)
+│   │   │   │       │   │   ├── horology.css         # Identity layer (12531 lines)
 │   │   │   │       │   │   └── print.css
-│   │   │   │       │   ├── images/                  # UI icons, logos, atelier photography
-│   │   │   │       │   │   └── atelier/             # Hero/department images (2 live files)
+│   │   │   │       │   ├── images/                  # UI icons, logos, store photography
+│   │   │   │       │   │   └── horology/            # Hero/department images (2 live files)
 │   │   │   │       │   └── js/
 │   │   │   │       │       └── theme.js             # Vanilla JS interactions (688 lines)
 │   │   │   │       └── Views/
@@ -80,7 +82,7 @@ nopCommerce/
 │   │   │   │           │   ├── _Root.cshtml                # Page shell
 │   │   │   │           │   ├── _ProductBox.cshtml          # Product card (grid/search/related)
 │   │   │   │           │   ├── Components/                 # 19 ViewComponent overrides
-│   │   │   │           │   │   ├── Logo/Default.cshtml         # Admin logo OR Atelier wordmark
+│   │   │   │           │   │   ├── Logo/Default.cshtml         # Admin logo OR Horology wordmark
 │   │   │   │           │   │   ├── HeaderLinks/Default.cshtml  # Icon buttons + mini-cart trigger
 │   │   │   │           │   │   ├── MainMenu/Default.cshtml     # Mobile drawer + desktop bar
 │   │   │   │           │   │   ├── SearchBox/Default.cshtml    # XSS-hardened autocomplete
@@ -99,7 +101,6 @@ nopCommerce/
 ├── docker-compose.dev.yml           # Local dev stack (web + SQL Server 2022 + Redis)
 ├── Dockerfile                       # Multi-stage build (SDK → runtime)
 ├── .env                             # Local SA_PASSWORD (gitignored)
-├── ModernStore-ENGINEERING-LOG.md   # Internal engineering log (not shipped)
 ├── docs/
 │   └── screenshots/                 # Add screenshots here
 └── _samples/                        # Demo content extracted from theme (not shipped)
@@ -110,10 +111,10 @@ nopCommerce/
 | Category | Location | Notes |
 |----------|----------|-------|
 | **Upstream nopCommerce** | `src/Libraries/`, `src/Presentation/Nop.Web/` (non-Theme), `src/Plugins/` | Never modify directly |
-| **Custom Theme** | `src/Presentation/Nop.Web/Themes/ModernStore/` | **All design/customization lives here** |
-| **Custom Views** | `Themes/ModernStore/Views/` | Override via theme ViewComponent paths |
-| **Custom Components** | `Themes/ModernStore/Views/Shared/Components/` | 19 overridden ViewComponents |
-| **Static Assets** | `Themes/ModernStore/Content/` + `wwwroot/` | Theme assets in `Content/`, bundled in `wwwroot/bundles/` |
+| **Theme** | `src/Presentation/Nop.Web/Themes/Horology/` | **All design/customization lives here** |
+| **Views** | `Themes/Horology/Views/` | Override via theme ViewComponent paths |
+| **Components** | `Themes/Horology/Views/Shared/Components/` | 19 overridden ViewComponents |
+| **Static Assets** | `Themes/Horology/Content/` + `wwwroot/` | Theme assets in `Content/`, bundled in `wwwroot/bundles/` |
 | **Configuration** | `App_Data/appsettings.json` (gitignored) | Environment-specific; no committed template — see `appsettings.json` keys below |
 
 ---
@@ -173,13 +174,13 @@ dotnet run --configuration Release --no-restore
 
 - **Docker stack**: Installer runs automatically on first visit to `http://localhost:8080`
 - **Native**: Configure `ConnectionStrings` in `App_Data/appsettings.json`, then run installer
-- **Sample data**: Disable for clean Atelier catalog; re-seed via custom script if needed
+- **Sample data**: Disable for a clean watch catalog; re-seed via custom script if needed
 
 ### 5. Administration Area
 
 - URL: `http://localhost:8080/admin` (Docker) or `https://localhost:59579/admin` (native)
 - Default credentials: created during installation
-- Theme selection: **Configuration → Settings → General → Theme** → select "ModernStore (Obsidian Atelier)"
+- Theme selection: **Configuration → Settings → General → Theme** → select "Horology"
 
 ---
 
@@ -243,10 +244,10 @@ The theme loads stylesheets in **reverse priority order** (last registered wins)
 ```
 1. styles(.rtl).css        → Upstream DefaultClean base (9301 lines)
 2. design-system.css       → Neutral token layer + component overrides (12083 lines)
-3. atelier.css             → Identity layer: brand tokens + editorial surfaces (10613 lines)
+3. horology.css            → Identity layer: brand tokens + editorial surfaces (12531 lines)
 ```
 
-**Effective cascade**: `atelier.css` overrides `design-system.css` overrides `styles.css`.
+**Effective cascade**: `horology.css` overrides `design-system.css` overrides `styles.css`.
 
 #### Layer Responsibilities
 
@@ -254,13 +255,13 @@ The theme loads stylesheets in **reverse priority order** (last registered wins)
 |-------|------|---------|---------|
 | **Base** | `styles.css` / `styles.rtl.css` | Pristine upstream DefaultClean. Reset, legacy component styles. | **No** — revert to upstream on upgrade |
 | **Design System** | `design-system.css` | **Reusable neutral base**: design tokens (colors, spacing, type, radii, shadows), component structure, both dark/light modes, RTL-safe logical properties. Self-sufficient — no `--at-*` refs. | **Yes** — for new component patterns, token additions, cross-theme improvements |
-| **Identity** | `atelier.css` | **Per-store swap file**: brand token VALUES (champagne ramp, fonts, veil/scrim), editorial `at-*` surfaces (hero, departments, product grid, cart, checkout), brand assets. Header documents the "edit this block to rebrand" contract. | **Yes** — for rebranding, editorial reshaping, store-specific identity |
+| **Identity** | `horology.css` | **Per-store swap file**: brand token VALUES (champagne ramp, fonts, veil/scrim), editorial `at-*` surfaces (hero, departments, product grid, cart, checkout), brand assets. Header documents the "edit this block to rebrand" contract. | **Yes** — for rebranding, editorial reshaping, store-specific identity |
 
-> **Rule**: `design-system.css` defines token **names and neutral values**; `atelier.css` redefines token **values** for the Obsidian Atelier identity. Do not put brand-specific values in the design system.
+> **Rule**: `design-system.css` defines token **names and neutral values**; `horology.css` redefines token **values** for the Horology identity. Do not put brand-specific values in the design system.
 
 ### Design Tokens (CSS Custom Properties)
 
-All tokens live in `:root` in `design-system.css` (neutral) and are overridden in `atelier.css` (identity).
+All tokens live in `:root` in `design-system.css` (neutral) and are overridden in `horology.css` (identity).
 
 #### Color System
 
@@ -277,7 +278,7 @@ All tokens live in `:root` in `design-system.css` (neutral) and are overridden i
 --color-link-hover: var(--color-brand-200);
 --color-primary-text: var(--color-brand-300);      /* Primary text roles */
 
-/* Surfaces — Obsidian tiers */
+/* Surfaces — dark tiers */
 --color-bg-page: #030407;      /* Body canvas */
 --color-bg: #090A0F;           /* Header, cards, footer, table rows */
 --color-bg-elevated: #0F1117;  /* Popovers, dialogs, badges, search pill */
@@ -301,7 +302,7 @@ All tokens live in `:root` in `design-system.css` (neutral) and are overridden i
 ```css
 --font-sans: 'Plus Jakarta Sans', 'Cairo', 'Segoe UI', Tahoma, system-ui, sans-serif;
 --font-display: 'Space Grotesk', 'Cairo', 'Segoe UI', system-ui, sans-serif;
-/* atelier.css overrides: Playfair Display (display), Inter (prose), Plus Jakarta Sans (labels) */
+/* horology.css overrides: Playfair Display (display), Inter (prose), Plus Jakarta Sans (labels) */
 
 --font-size-caption: 0.6875rem;  /* 11px — label-md, uppercase micro copy */
 --font-size-xs: 0.75rem;         /* 12px */
@@ -334,7 +335,7 @@ All tokens live in `:root` in `design-system.css` (neutral) and are overridden i
 --radius-full: 9999px;  /* Pills, badges */
 ```
 
-> **atelier.css** sets all radii to `0` (sharp architectural geometry) except `--radius-full` for pills.
+> **horology.css** sets all radii to `0` (sharp architectural geometry) except `--radius-full` for pills.
 
 #### Shadows & Glows
 
@@ -364,7 +365,7 @@ All tokens live in `:root` in `design-system.css` (neutral) and are overridden i
 - **Default**: Dark (`color-scheme: dark` in both token layers)
 - **Toggle**: `data-ms-theme="light"` on `<html>` (persisted in `localStorage['ms-theme']`)
 - **No-flash**: Inline script in `Head.cshtml` (with `asp-location="None"`) restores theme before first paint
-- **Light overrides**: Defined in `atelier.css:188-218` (27 tokens) — status colors re-tuned for >=4.5:1 on ivory canvas
+- **Light overrides**: Defined in `horology.css:188-218` (27 tokens) — status colors re-tuned for >=4.5:1 on ivory canvas
 
 ### Views and Components
 
@@ -383,39 +384,39 @@ All tokens live in `:root` in `design-system.css` (neutral) and are overridden i
 
 | Component | File | Customization |
 |-----------|------|---------------|
-| **Logo** | `Logo/Default.cshtml` | Admin logo OR Atelier SVG wordmark (fallback) |
+| **Logo** | `Logo/Default.cshtml` | Admin logo OR Horology SVG wordmark (fallback) |
 | **HeaderLinks** | `HeaderLinks/Default.cshtml` | Icon buttons, cart/wishlist counts, mini-cart trigger |
 | **MainMenu** | `MainMenu/Default.cshtml` | Mobile drawer (id=`mobile-nav`) + desktop horizontal bar (≥1280px) |
 | **SearchBox** | `SearchBox/Default.cshtml` | XSS-hardened autocomplete, DOM APIs, routed URL |
 | **FlyoutShoppingCart** | `FlyoutShoppingCart/Default.cshtml` | Slide-over drawer (replaces hover flyout) |
 | **Footer** | `Footer/Default.cshtml` | Editorial dispatch, brand shelf, legal lower bar |
 | **ProductBox** | `Shared/_ProductBox.cshtml` | **Single card** for all surfaces (grid, search, related, homepage) — includes review stars, discount badge, swiper for multi-image |
-| **HomepageCategories** | `HomepageCategories/Default.cshtml` | Atelier department mosaic |
+| **HomepageCategories** | `HomepageCategories/Default.cshtml` | Department mosaic |
 | **HomepageProducts** | `HomepageProducts/Default.cshtml` | Editorial product grid (4-col) |
 | ... | ... | 8 more (CategoryNavigation, FooterMenu, OrderTotals, etc.) |
 
 #### Adding a New Component Override
 
-1. Create `Themes/ModernStore/Views/Shared/Components/{ComponentName}/Default.cshtml`
+1. Create `Themes/Horology/Views/Shared/Components/{ComponentName}/Default.cshtml`
 2. Copy upstream markup from `src/Presentation/Nop.Web/Views/Shared/Components/{ComponentName}/Default.cshtml`
 3. Modify only markup/classes — **preserve all `name`, `id`, `data-*`, validation attributes, widget zones**
-4. Add component-specific CSS to `atelier.css` (or `design-system.css` if reusable)
+4. Add component-specific CSS to `horology.css` (or `design-system.css` if reusable)
 
 ### Assets
 
 | Asset Type | Location | Convention |
 |------------|----------|------------|
 | **UI Icons** | `Content/images/` | `logo.png`, `menu-icon.png`, `shopping-bag.png`, `social-sprite.png`, rating stars |
-| **Editorial Photography** | `Content/images/atelier/` | `atelier-hero.jpg`, `atelier-bench.jpg` (2 live files) |
+| **Editorial Photography** | `Content/images/horology/` | `horology-hero.jpg`, `horology-bench.jpg` (2 live files) |
 | **Fonts** | Google Fonts CDN (see `Head.cshtml`) | Self-host for offline/rebrand autonomy (planned) |
 | **Bundled CSS/JS** | `wwwroot/bundles/` | Auto-generated by WebOptimizer (gitignored) |
 
 #### Asset Guidelines
 
-- **Naming**: `kebab-case` for files (`atelier-hero.jpg`), match CSS references
+- **Naming**: `kebab-case` for files (`horology-hero.jpg`), match CSS references
 - **Optimization**: Compress images (WebP/AVIF planned); use `loading="lazy"` in markup
 - **Placeholders**: `at-card__placeholder` SVG diamond for missing product images
-- **Demo content**: `_samples/ModernStore-atelier-demo-content/` — extracted, not shipped
+- **Demo content**: `_samples/` — extracted, local only, not shipped
 
 ### Responsive Design
 
@@ -430,7 +431,7 @@ All tokens live in `:root` in `design-system.css` (neutral) and are overridden i
 - **Filter Sidebar**:
   - <1024px: End-side drawer (`#catalog-filter-panel`)
   - ≥1024px: Inline rail in `_ColumnsTwo`
-- **Search**: Overlay drawer (`#atelier-search`) on all viewports
+- **Search**: Overlay drawer (`#horology-search`) on all viewports
 
 ### RTL and Arabic Localization
 
@@ -439,7 +440,7 @@ All tokens live in `:root` in `design-system.css` (neutral) and are overridden i
 - **Arabic fonts**: `Cairo` loaded as fallback in all font stacks (Google Fonts)
 - **Digit handling**: `theme.js` `COUNT_RE` matches Latin + Arabic-Indic (U+0660–9, U+06F0–9) + Arabic separators
 - **Direction**: `<html dir="@Html.GetUIDirection(...)">` set by nopCommerce core
-- **Component RTL**: `styles.rtl.css` provides base RTL; `design-system.css`/`atelier.css` use logical properties so they **do not need RTL duplicates**
+- **Component RTL**: `styles.rtl.css` provides base RTL; `design-system.css`/`horology.css` use logical properties so they **do not need RTL duplicates**
 
 > **When modifying components**: Use logical properties (`inline-start/end`, `block-start/end`). Test in Arabic (`ar-SA` culture) — switch language in header selector.
 
@@ -451,9 +452,9 @@ All tokens live in `:root` in `design-system.css` (neutral) and are overridden i
 
 | Rule | Rationale |
 |------|-----------|
-| **1. Prefer theme files over core** | All customization in `Themes/ModernStore/` — survives nopCommerce upgrades |
+| **1. Prefer theme files over core** | All customization in `Themes/Horology/` — survives nopCommerce upgrades |
 | **2. Reuse existing components** | Extend `_ProductBox`, `at-card`, `ms-hlink` instead of duplicating |
-| **3. Don't duplicate design tokens** | Add new tokens to `design-system.css:root`; override values in `atelier.css` |
+| **3. Don't duplicate design tokens** | Add new tokens to `design-system.css:root`; override values in `horology.css` |
 | **4. Preserve business logic** | Controllers, services, models unchanged — UI only via Views/Components |
 | **5. Minimal ViewComponent overrides** | Override `.cshtml` only; don't create new ViewComponents unless necessary |
 | **6. Keep responsive behavior** | Test at 375px, 768px, 1024px, 1440px; maintain drawer↔rail transitions |
@@ -464,18 +465,18 @@ All tokens live in `:root` in `design-system.css` (neutral) and are overridden i
 
 | Need | Approach | Example |
 |------|----------|---------|
-| Visual rebrand (colors, fonts, spacing) | Edit `atelier.css` token block + swap fonts/assets | New store identity |
-| New reusable component pattern | Add to `design-system.css` + optionally `atelier.css` | New card variant, form style |
+| Visual rebrand (colors, fonts, spacing) | Edit `horology.css` token block + swap fonts/assets | New store identity |
+| New reusable component pattern | Add to `design-system.css` + optionally `horology.css` | New card variant, form style |
 | Modify existing component markup | Override `Views/Shared/Components/{Name}/Default.cshtml` | HeaderLinks icon buttons |
 | New page layout | Add `_CustomLayout.cshtml` + reference in page | Landing page |
 | Business logic change | **Plugin** or core service (not theme) | Custom pricing, new checkout step |
-| Store-specific editorial content | Locale resources (`ModernStore.*`) + `atelier.css` `at-*` surfaces | Homepage hero copy |
+| Store-specific editorial content | Locale resources (`Horology.*`) + `horology.css` `at-*` surfaces | Homepage hero copy |
 
 ### Upgrade Compatibility
 
 - **Never modify** `src/Libraries/`, `src/Presentation/Nop.Web/` (non-Theme), `src/Plugins/`
 - **Theme auto-discovery**: nopCommerce scans for `theme.json` on startup — folder name must match `SystemName`
-- **Upgrade path**: Replace `src/` with new nopCommerce version; `Themes/ModernStore/` copies over unchanged
+- **Upgrade path**: Replace `src/` with new nopCommerce version; `Themes/Horology/` copies over unchanged
 - **Breaking changes**: Check `design-system.css` for deprecated token usage; update component overrides if core markup changes
 
 ---
@@ -496,7 +497,7 @@ All tokens live in `:root` in `design-system.css` (neutral) and are overridden i
 
 ```bash
 # From repo root
-docker build -t nopcommerce-modernstore:latest .
+docker build -t nopcommerce-horology:latest .
 
 # Or native publish
 cd src
@@ -579,7 +580,7 @@ curl -I https://your-store.com/
 | **SQL connection failed** | Wrong server/credentials/firewall | Verify `Server=db` (Docker) or public endpoint; check SA_PASSWORD; dev compose maps SQL to host **1434** (container 1433) |
 | **App crashes on startup** | Missing `appsettings.json` / invalid JSON | Ensure `App_Data/appsettings.json` exists and is valid; check `docker logs` |
 | **Static assets 404** | Bundles not generated / volume not mounted | `wwwroot/bundles/` volume in compose; WebOptimizer runs on first request |
-| **Theme not applied** | Theme not selected in Admin | Admin → Settings → General → Theme → "ModernStore (Obsidian Atelier)" |
+| **Theme not applied** | Theme not selected in Admin | Admin → Settings → General → Theme → "Horology" |
 | **RTL layout broken** | Physical `left/right` in custom CSS | Use logical properties (`inline-start/end`); test with `ar-SA` culture |
 | **Mini cart won't open** | `AjaxCart.init` selector mismatch | `HeaderLinks/Default.cshtml` must keep `.header-links .cart-qty` + `#flyout-cart` |
 | **Search autocomplete XSS** | Raw query in HTML/href | Fixed in `SearchBox/Default.cshtml` — DOM APIs + `URLSearchParams` |
@@ -605,7 +606,7 @@ docker exec atelier_redis redis-cli ping
 cd src && dotnet build NopCommerce.sln -c Release --no-restore
 
 # Verify theme files exist
-ls -la src/Presentation/Nop.Web/Themes/ModernStore/Content/css/
+ls -la src/Presentation/Nop.Web/Themes/Horology/Content/css/
 ```
 
 ---
@@ -616,19 +617,19 @@ ls -la src/Presentation/Nop.Web/Themes/ModernStore/Content/css/
 
 1. **Define tokens** in `design-system.css:root` (neutral names + values)
 2. **Write component CSS** in `design-system.css` (structure, states, responsive)
-3. **Add identity overrides** in `atelier.css` (brand colors, editorial styling)
+3. **Add identity overrides** in `horology.css` (brand colors, editorial styling)
 4. **Create ViewComponent override** if markup changes needed
 5. **Document** in this README (component table, token references)
 
 ### Updating Styles Safely
 
-- **Design system changes**: Edit `design-system.css` → test both themes (Atelier + future)
-- **Identity changes**: Edit `atelier.css` token block + component sections
+- **Design system changes**: Edit `design-system.css` → test dark and light
+- **Identity changes**: Edit `horology.css` token block + component sections
 - **Never edit** `styles.css` / `styles.rtl.css` — revert to upstream on upgrade
 
 ### Adding Custom Assets
 
-1. Place in `Themes/ModernStore/Content/images/` (or `atelier/` for editorial)
+1. Place in `Themes/Horology/Content/images/` (or `horology/` for editorial)
 2. Reference via `Url.Content($"~/Themes/{themeName}/Content/images/...")` in Views
 3. Add to `.dockerignore` if large; optimize before commit
 
@@ -648,7 +649,7 @@ ls -la src/Presentation/Nop.Web/Themes/ModernStore/Content/css/
 
 | Practice | Frequency |
 |----------|-----------|
-| Diff `Themes/ModernStore/` against upstream DefaultClean on each nopCommerce release | Per release |
+| Diff `Themes/Horology/` against upstream DefaultClean on each nopCommerce release | Per release |
 | Run full test suite (cart, checkout, search, account, RTL) after upgrades | Per release |
 | Verify `theme.json` `SystemName` matches folder name | Always |
 | Check for new ViewComponent markup in core | Per release |
@@ -673,16 +674,15 @@ ls -la src/Presentation/Nop.Web/Themes/ModernStore/Content/css/
 |------|--------|-------|
 | nopCommerce version | 5.00.2 | `upstream` remote, tag `release-5.00.2` |
 | .NET version | 10.0 | `global.json` pins SDK 10.0.401 |
-| Theme | ModernStore (Obsidian Atelier) | `theme.json` SystemName=ModernStore, SupportRTL=true |
+| Theme | Horology | `theme.json` SystemName=Horology, SupportRTL=true |
 | CSS layers | 3-layer cascade | Verified load order in `Head.cshtml` |
-| Dark/Light mode | ✅ Complete | 27 light overrides in `atelier.css`, >=4.5:1 status colors |
+| Dark/Light mode | ✅ Complete | 27 light overrides in `horology.css`, >=4.5:1 status colors |
 | RTL/Arabic | ✅ Complete | Logical properties, Cairo font, Arabic digit handling |
 | ViewComponent overrides | 19 | All preserve contracts (ids, names, widget zones, validation) |
 | JavaScript | Vanilla IIFE (688 lines) | No dependencies; drawers, qty steppers, filter chips, theme toggle |
 | Docker | Multi-stage + Compose | Dev (web+db+redis) + Prod (web+db) |
-| CI/CD | GitHub Actions | Build + WebDeploy to MonsterASP (no test step) |
+| CI/CD | GitHub Actions | Build (no test step) |
 | Plugins | 27 installed | PayPal, Google Auth, Swiper, WebAPI, Analytics, etc. |
-| Engineering log | `ModernStore-ENGINEERING-LOG.md` | Internal — not shipped |
 
 ---
 
@@ -704,19 +704,18 @@ ls -la src/Presentation/Nop.Web/Themes/ModernStore/Content/css/
 
 | Purpose | Path |
 |---------|------|
-| Theme manifest | `src/Presentation/Nop.Web/Themes/ModernStore/theme.json` |
-| Base styles (upstream) | `src/Presentation/Nop.Web/Themes/ModernStore/Content/css/styles.css` |
-| Design system tokens | `src/Presentation/Nop.Web/Themes/ModernStore/Content/css/design-system.css` |
-| Identity layer | `src/Presentation/Nop.Web/Themes/ModernStore/Content/css/atelier.css` |
-| Theme JS | `src/Presentation/Nop.Web/Themes/ModernStore/Content/js/theme.js` |
-| Head registration | `src/Presentation/Nop.Web/Themes/ModernStore/Views/Shared/Head.cshtml` |
-| Masthead | `src/Presentation/Nop.Web/Themes/ModernStore/Views/Shared/_Header.cshtml` |
-| Product card | `src/Presentation/Nop.Web/Themes/ModernStore/Views/Shared/_ProductBox.cshtml` |
-| Homepage | `src/Presentation/Nop.Web/Themes/ModernStore/Views/Home/Index.cshtml` |
+| Theme manifest | `src/Presentation/Nop.Web/Themes/Horology/theme.json` |
+| Base styles (upstream) | `src/Presentation/Nop.Web/Themes/Horology/Content/css/styles.css` |
+| Design system tokens | `src/Presentation/Nop.Web/Themes/Horology/Content/css/design-system.css` |
+| Identity layer | `src/Presentation/Nop.Web/Themes/Horology/Content/css/horology.css` |
+| Theme JS | `src/Presentation/Nop.Web/Themes/Horology/Content/js/theme.js` |
+| Head registration | `src/Presentation/Nop.Web/Themes/Horology/Views/Shared/Head.cshtml` |
+| Masthead | `src/Presentation/Nop.Web/Themes/Horology/Views/Shared/_Header.cshtml` |
+| Product card | `src/Presentation/Nop.Web/Themes/Horology/Views/Shared/_ProductBox.cshtml` |
+| Homepage | `src/Presentation/Nop.Web/Themes/Horology/Views/Home/Index.cshtml` |
 | Docker dev stack | `docker-compose.dev.yml` |
 | Docker prod stack | `docker-compose.yml` |
 | Local config template | `src/Presentation/Nop.Web/App_Data/appsettings.json` (gitignored) |
-| Engineering log | `ModernStore-ENGINEERING-LOG.md` |
 
 ---
 

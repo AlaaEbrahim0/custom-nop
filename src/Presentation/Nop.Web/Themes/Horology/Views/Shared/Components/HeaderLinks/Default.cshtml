@@ -2,10 +2,10 @@
 @using Nop.Core.Domain.Customers
 @inject Nop.Services.Helpers.IWebHelper webHelper
 
-@* ModernStore override of Views/Shared/Components/HeaderLinks/Default.cshtml.
+@* Horology override of Views/Shared/Components/HeaderLinks/Default.cshtml.
 
    Two reasons this exists. The base opens the mini cart with a handler delegated on
-   `.header-upper` (base Default.cshtml:67-84) for hover and focus; ModernStore renders
+   `.header-upper` (base Default.cshtml:67-84) for hover and focus; Horology renders
    the flyout as a sibling of <header>, so those events never reach it and the mini cart
    could not be opened at all. And the base is a row of bare text links, which is the
    single most recognisable nopCommerce tell in the chrome.

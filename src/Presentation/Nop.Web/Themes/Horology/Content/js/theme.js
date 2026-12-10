@@ -1,4 +1,4 @@
-/* ModernStore theme interactions — vanilla JS, no dependencies.
+/* Horology theme interactions — vanilla JS, no dependencies.
    Runs after DOM ready; jQuery is not required. */
 (function () {
     'use strict';
@@ -107,7 +107,7 @@
         setTriggersExpanded(el.id, 'true');
 
         // The search sheet opens on its input, not on its container.
-        var searchInput = el.id === 'atelier-search' ? el.querySelector('#small-searchterms') : null;
+        var searchInput = el.id === 'horology-search' ? el.querySelector('#small-searchterms') : null;
         (searchInput || el).focus({ preventScroll: true });
     }
 

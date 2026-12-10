@@ -67,7 +67,7 @@
     //served by the theme static-file handler (unknown extension, ServeUnknownFileTypes
     //is false), so WebP is the responsive format the <picture> actually offers.
     //isHomePage is declared above, with the swiper registration.
-    var heroImageBase = Url.Content($"~/Themes/{themeName}/Content/images/atelier/atelier-hero");
+    var heroImageBase = Url.Content($"~/Themes/{themeName}/Content/images/horology/horology-hero");
     var heroPreloadSet = string.Join(", ", new[] { 640, 960, 1408 }.Select(width => $"{heroImageBase}-{width}.webp {width}w"));
     var heroSizes = "(max-width: 767px) 100vw, 54vw";
 

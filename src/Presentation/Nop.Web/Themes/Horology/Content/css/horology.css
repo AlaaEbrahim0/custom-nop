@@ -406,7 +406,7 @@ img {
 }
 
 /* The stock "Slides" demo widget (Widgets.Swiper) emits a `.nop-slider` fade carousel
-   when it is assigned to a homepage widget zone; it clashes with the art-directed Atelier
+   when it is assigned to a homepage widget zone; it clashes with the art-directed Horology
    hero. Hidden on the home page only — the widget zone itself stays live for other plugins. */
 .html-home-page .nop-slider {
   display: none;
@@ -695,7 +695,7 @@ label,
 
 /* styles.css still freezes the old account-form label at 136px with a 40px
    line box (`@media min-width: 1001px`). "Confirm password:" is longer than
-   that and broke onto two lines inside the otherwise empty card. The atelier
+   that and broke onto two lines inside the otherwise empty card. The Horology
    layout stacks label over field, so the label takes the row again. */
 .inputs > label {
   inline-size: auto;
@@ -1426,7 +1426,7 @@ input[type="radio"] {
   filter: saturate(0.24) sepia(0.48) hue-rotate(-14deg) contrast(1.14) brightness(0.66);
 }
 
-/* A bronze wash unifies the store's real slider art with the atelier palette. */
+/* A bronze wash unifies the store's real slider art with the Horology palette. */
 .at-hero__frame::after {
   content: '';
   position: absolute;
@@ -3598,7 +3598,7 @@ input[type="radio"] {
 }
 
 /* Related / also-purchased rails injected by components. The export's
-   "Atelier Pairings" rail is three-up and the related rail four-up; a store
+   "Horology Pairings" rail is three-up and the related rail four-up; a store
    with one companion therefore shows one card at its natural track width
    rather than a single stretched card or three empty columns. */
 .at-pdp .related-products-grid,
@@ -6139,7 +6139,7 @@ input[type="radio"] {
   font-size: 0.5rem;
 }
 
-/* design-system sets the count colour but leaves the atelier badge fill behind;
+/* design-system sets the count colour but leaves the Horology badge fill behind;
    this pair wins on specificity so the numeral stays legible on champagne. */
 .header-links .ms-hlink__count {
   background-color: var(--at-champagne);
@@ -10320,7 +10320,7 @@ select option:hover {
   margin-inline: auto;
 }
 
-/* Atelier draws with hairlines, not drop shadows. styles.css:5054
+/* Horology draws with hairlines, not drop shadows. styles.css:5054
    `.checkout-page .section { margin: 0 0 30px }` beats the design system's
    `margin: 0 auto` on this element, which is why the receipt sat flush left of
    the centred column. */
@@ -10810,7 +10810,7 @@ select option:hover {
 /* ─────────────────────────────────────────────
    34. THEME TOGGLE
    The control shows the canvas it switches to, not the one in use: a sun on the
-   obsidian default, a moon once the ivory palette is active. Both glyphs share one
+   dark default, a moon once the ivory palette is active. Both glyphs share one
    grid cell so the swap is a turn, and `data-ms-theme` (set pre-paint in
    Head.cshtml) is the only switch.
    ───────────────────────────────────────────── */
@@ -10929,7 +10929,7 @@ html:has(> body.ms-drawer-open) {
   color: var(--color-text-heading);
 }
 
-/* Ties with `.product-grid .item-grid` and wins on source order (atelier is the
+/* Ties with `.product-grid .item-grid` and wins on source order (horology.css is the
    last sheet). Explicit tracks keep the rail at four cards on desktop instead of
    the generic auto-fill, which can strand an orphan on the second row. */
 .cross-sells .item-grid {

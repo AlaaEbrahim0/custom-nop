@@ -209,8 +209,8 @@ jobs:
           }
           Write-Host "Plugin folders in publish output: $plugins"
 
-          if (-not (Test-Path ./publish/Themes/ModernStore)) {
-            throw "Themes/ModernStore is missing from publish output; the storefront theme would not deploy."
+          if (-not (Test-Path ./publish/Themes/Horology)) {
+            throw "Themes/Horology is missing from publish output; the storefront theme would not deploy."
           }
 
           # The SDK replaces %LAUNCHER_PATH%/%LAUNCHER_ARGS% at publish time. If they survive, IIS

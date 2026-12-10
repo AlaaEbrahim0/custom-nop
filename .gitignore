@@ -225,7 +225,7 @@ src/AGENTS.md
 /screenshot-*.png
 
 # --- Working notes (contain local absolute paths) ---
-/ModernStore-ENGINEERING-LOG.md
+/Horology-ENGINEERING-LOG.md
 # one-off seeding tool + DB backups (local only)
 /tools/nopseed/
 

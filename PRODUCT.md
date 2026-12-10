@@ -13,7 +13,7 @@ browse and buy watches, leather goods, eyewear, and objets — high-consideratio
 where the visitor evaluates craft, materials, provenance, and price before committing. They
 are evaluating one brand, not comparing themes.
 
-The storefront ships as the `ModernStore` theme, so a **secondary, non-primary audience** is
+The storefront ships as the `Horology` theme, so a **secondary, non-primary audience** is
 the store's own developer (largely the owner), who installs the theme and customizes it per
 store. Their needs constrain how the code is built; they are not who the design persuades.
 
@@ -81,7 +81,7 @@ the same hand-written three-layer architecture.
 - **Licensing/attribution.** nopCommerce Public License (AGPLv3 plus "Powered by nopCommerce"
   attribution); the footer's admin `HidePoweredByNopCommerce` gate must not be stripped.
   Demo-image provenance is recorded in
-  `_samples/ModernStore-atelier-demo-content/catalog/SOURCES.txt` — but note it records source
+  `_samples/` (local only) — but note it records source
   URLs only and grants no license.
 
 **Capabilities in place:** 52 Razor view overrides (30 page views + 22 ViewComponent
@@ -119,8 +119,8 @@ review stars, logo component (admin logo or wordmark fallback).
 ## Evidence on Hand
 
 - **Real:** a working nopCommerce 5.00.2 storefront, the full theme implementation, and
-  install/architecture/design-system documentation under `docs/modernstore/`.
-- **Demo catalog imagery:** `_samples/ModernStore-atelier-demo-content/catalog/` holds 20
+  install/architecture/design-system documentation under `docs/horology/`.
+- **Demo catalog imagery:** `_samples/` (local only) holds 20
   images — 15 product shots and 5 department headers — generated for the design source (Google
   Stitch), each with its source URL and alt text in `SOURCES.txt`. These are **project-generated
   placeholders, not third-party stock photography and not photographs of real inventory** —

@@ -58,22 +58,22 @@
     // URL slug (rename- and RTL-stable); featureCategoryName is only a fallback if the
     // slug is blank. Set to null/"" to disable the editorial sections and fall back to the
     // stock HomepageCategories/HomepageProducts widgets. This replaces the old buried
-    // literal compare on a category named "The Atelier", which failed silently on any
+    // literal compare on a category named "The Collection", which failed silently on any
     // store whose taxonomy differed.
-    const string featureCategorySlug = "the-atelier";
-    const string featureCategoryName = "The Atelier";
+    const string featureCategorySlug = "the-collection";
+    const string featureCategoryName = "The Collection";
 
     var themeName = await themeContext.GetWorkingThemeNameAsync();
     var newProductsUrl = Url.RouteUrl(NopRouteNames.General.NEW_PRODUCTS);
     var contactUrl = Url.RouteUrl(NopRouteNames.General.CONTACT_US);
-    var editorialImage = Url.Content($"~/Themes/{themeName}/Content/images/atelier/atelier-bench.jpg");
-    var heroImage = Url.Content($"~/Themes/{themeName}/Content/images/atelier/atelier-hero.jpg");
+    var editorialImage = Url.Content($"~/Themes/{themeName}/Content/images/horology/horology-bench.jpg");
+    var heroImage = Url.Content($"~/Themes/{themeName}/Content/images/horology/horology-hero.jpg");
 
     //Responsive sources. The hero is the LCP element and the widest asset; the WebP
     //and AVIF variants cut it from 121 KB to 60 KB / 35 KB at full width. The bench
     //drops from 169 KB to 100 KB / 59 KB.
-    var heroBase = Url.Content($"~/Themes/{themeName}/Content/images/atelier/atelier-hero");
-    var editorialBase = Url.Content($"~/Themes/{themeName}/Content/images/atelier/atelier-bench");
+    var heroBase = Url.Content($"~/Themes/{themeName}/Content/images/horology/horology-hero");
+    var editorialBase = Url.Content($"~/Themes/{themeName}/Content/images/horology/horology-bench");
     var responsiveWidths = new[] { 640, 960, 1408 };
     var heroSizes = "100vw";
     var editorialSizes = "(max-width: 900px) 100vw, 50vw";
@@ -87,9 +87,9 @@
 
     // Resolve the feature category by slug first (stable across renames and Arabic display
     // names); fall back to the configured display name only if no slug matched. Previously
-    // this compared the UNLOCALIZED category.Name to the literal "The Atelier" while the
+    // this compared the UNLOCALIZED category.Name to the literal "The Collection" while the
     // page rendered the localized name, so a renamed or RTL store silently lost its identity.
-    Category atelierRoot = null;
+    Category collectionRoot = null;
     if (!string.IsNullOrWhiteSpace(featureCategorySlug))
     {
         foreach (var category in rootCategories)
@@ -97,17 +97,17 @@
             var slug = await urlRecordService.GetSeNameAsync(category);
             if (string.Equals(slug, featureCategorySlug, StringComparison.OrdinalIgnoreCase))
             {
-                atelierRoot = category;
+                collectionRoot = category;
                 break;
             }
         }
     }
-    if (atelierRoot == null && !string.IsNullOrWhiteSpace(featureCategoryName))
+    if (collectionRoot == null && !string.IsNullOrWhiteSpace(featureCategoryName))
     {
-        atelierRoot = rootCategories.FirstOrDefault(category =>
+        collectionRoot = rootCategories.FirstOrDefault(category =>
             category.Name.Equals(featureCategoryName, StringComparison.OrdinalIgnoreCase));
     }
-    if (atelierRoot == null)
+    if (collectionRoot == null)
     {
         //No slug/name match: fall back to the root department that actually carries the
         //catalogue, so a re-seeded store still gets a hero, tiles and the rail.
@@ -118,15 +118,15 @@
                 categoryIds: new List<int> { category.Id },
                 storeId: storeId,
                 visibleIndividuallyOnly: true);
-            if (probe.TotalCount > 0) { atelierRoot = category; break; }
+            if (probe.TotalCount > 0) { collectionRoot = category; break; }
         }
     }
 
-    string atelierUrl = null;
-    if (atelierRoot != null)
+    string collectionUrl = null;
+    if (collectionRoot != null)
     {
-        var atelierSeName = await urlRecordService.GetSeNameAsync(atelierRoot);
-        atelierUrl = await NopUrl.RouteGenericUrlAsync<Category>(new { SeName = atelierSeName });
+        var collectionSeName = await urlRecordService.GetSeNameAsync(collectionRoot);
+        collectionUrl = await NopUrl.RouteGenericUrlAsync<Category>(new { SeName = collectionSeName });
     }
 
     // The stock probe below is the homepage's main uncached N+1: one SearchProductsAsync
@@ -134,9 +134,9 @@
     // Cache which root categories have a live catalogue (per store) so it runs once per cache
     // window (IStaticCacheManager, backed by the now-enabled distributed/redis cache) instead
     // of on every request. The rest (slugs, localized names, pictures) already hit nop's cache.
-    var houseCandidateCats = rootCategories.Where(c => atelierRoot == null || c.Id != atelierRoot.Id).ToList();
+    var houseCandidateCats = rootCategories.Where(c => collectionRoot == null || c.Id != collectionRoot.Id).ToList();
     var catsWithStock = await staticCacheManager.GetAsync(
-        staticCacheManager.PrepareKeyForDefaultCache(new Nop.Core.Caching.CacheKey("modernstore.home.rootstock.{0}"), storeId),
+        staticCacheManager.PrepareKeyForDefaultCache(new Nop.Core.Caching.CacheKey("horology.home.rootstock.{0}"), storeId),
         async () =>
         {
             var ids = new List<int>();
@@ -172,9 +172,9 @@
     }
 
     var departmentTiles = new List<(string Name, string Description, string Url, string ImageUrl, int Index)>();
-    if (atelierRoot != null)
+    if (collectionRoot != null)
     {
-        var departments = (await categoryService.GetAllCategoriesByParentCategoryIdAsync(atelierRoot.Id))
+        var departments = (await categoryService.GetAllCategoriesByParentCategoryIdAsync(collectionRoot.Id))
             .Where(category => category.Published)
             .OrderBy(category => category.DisplayOrder)
             .Take(5)
@@ -197,7 +197,7 @@
     }
 
     var releaseProducts = new List<ProductOverviewModel>();
-    if (atelierRoot != null)
+    if (collectionRoot != null)
     {
         //Only four products are rendered (hero + the edit grid). The previous probe
         //pulled 48 and prepared overview models for every available candidate, then
@@ -205,12 +205,12 @@
         //The search + availability probe is catalog metadata, not customer-specific,
         //so cache the chosen ids per store and re-load the four products in one query.
         var releaseProductIds = await staticCacheManager.GetAsync(
-            staticCacheManager.PrepareKeyForDefaultCache(new Nop.Core.Caching.CacheKey("modernstore.home.releaseids.{0}"), storeId),
+            staticCacheManager.PrepareKeyForDefaultCache(new Nop.Core.Caching.CacheKey("horology.home.releaseids.{0}"), storeId),
             async () =>
             {
                 var candidates = await productService.SearchProductsAsync(
                     pageSize: 24,
-                    categoryIds: new List<int> { atelierRoot.Id },
+                    categoryIds: new List<int> { collectionRoot.Id },
                     storeId: storeId,
                     visibleIndividuallyOnly: true,
                     orderBy: ProductSortingEnum.Position);
@@ -244,8 +244,8 @@
         heroProductUrl = await NopUrl.RouteGenericUrlAsync<Product>(new { SeName = heroProduct.SeName });
     }
 
-    var exploreUrl = atelierUrl ?? "#atelier-edit";
-    var exploreLabel = atelierRoot != null ? L("Open the catalogue", "افتح الكتالوج") : L("Browse the collection", "تصفّح المجموعة");
+    var exploreUrl = collectionUrl ?? "#collection-edit";
+    var exploreLabel = collectionRoot != null ? L("Open the catalogue", "افتح الكتالوج") : L("Browse the collection", "تصفّح المجموعة");
     var year = DateTime.UtcNow.Year;
 }
 <div class="page home-page">
@@ -349,7 +349,7 @@
                         <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @L("The drawers", "الأدراج")</p>
                         <h2 class="at-section__title" id="at-departments-title">@L("The collection,", "المجموعة،") <em>@L("in drawers.", "في أدراجها.")</em></h2>
                     </div>
-                    <a class="at-section__link" href="@atelierUrl">
+                    <a class="at-section__link" href="@collectionUrl">
                         @L("Open the index", "افتح الفهرس") <span aria-hidden="true">→</span>
                     </a>
                 </header>
@@ -393,7 +393,7 @@
 
         @if (showcaseProducts.Count > 0)
         {
-            <section id="atelier-edit" class="at-edit at-section" aria-labelledby="at-edit-title" data-at-reveal>
+            <section id="collection-edit" class="at-edit at-section" aria-labelledby="at-edit-title" data-at-reveal>
                 <header class="at-section__head">
                     <div>
                         <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @L("The cabinet", "الخزانة")</p>
@@ -431,7 +431,7 @@
         }
         else
         {
-            <div id="atelier-edit" class="at-anchor">
+            <div id="collection-edit" class="at-anchor">
                 @await Component.InvokeAsync(typeof(HomepageProductsViewComponent))
             </div>
         }

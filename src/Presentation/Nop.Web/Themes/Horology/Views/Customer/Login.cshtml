@@ -11,7 +11,7 @@
     string L(string en, string ar) => Rtl ? ar : en;
 }
 
-@* ModernStore override of Views/Customer/Login.cshtml.
+@* Horology override of Views/Customer/Login.cshtml.
 
    The sign-in surface is now a two-panel entrance: an editorial welcome panel
    carrying the wordmark and client notes, and a form panel that keeps the form
@@ -46,7 +46,7 @@
         <aside class="at-auth__intro">
             @* Brand wordmark: delegated to the shared LogoViewComponent (same as the masthead)
                so it shows the admin-uploaded logo when one is set and the store's own name
-               otherwise — the previous hardcoded OBSIDIAN/ATELIER leaked the theme brand onto
+               otherwise — the previous hardcoded brand strings leaked the theme brand onto
                every real store. Auth styling keyed to .at-brand lives in horology.css. *@
             @await Component.InvokeAsync(typeof(LogoViewComponent))
 
