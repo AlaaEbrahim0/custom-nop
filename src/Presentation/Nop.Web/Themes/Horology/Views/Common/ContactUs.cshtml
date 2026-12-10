@@ -1,12 +1,5 @@
 @model ContactUsModel
 
-@functions {
-    //Theme copy in the editorial rail carries no locale key, so it is written
-    //bilingually: an RTL store must not receive English prose set backwards.
-    bool Rtl { get; set; }
-    string L(string en, string ar) => Rtl ? ar : en;
-}
-
 @* Horology override of Views/Common/ContactUs.cshtml.
 
    The base view stacks a 62ch column under the masthead, which leaves half the
@@ -31,16 +24,14 @@
     //page class
     NopHtml.AppendPageCssClassParts("html-contact-page");
 
-    Rtl = await Html.ShouldUseRtlThemeAsync();
 }
 
 <div class="page contact-page at-contact">
     <header class="at-contact__head">
-        <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @L("Client desk", "مكتب العملاء")</p>
+        <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @T("Horology.Contact.ClientDesk")</p>
         <h1 class="at-contact__title">@T("PageTitle.ContactUs")</h1>
         <p class="at-contact__lede">
-            @L("Write to the house about a reference, a service or an object you are looking for. Every message is read by a person, and answered in the order it arrived.",
-               "راسل الدار بخصوص مرجع أو خدمة أو قطعة تبحث عنها. كل رسالة يقرأها إنسان، ويُجاب عنها بترتيب وصولها.")
+            @T("Horology.Contact.WriteToTheHouseAboutAReferenceA")
         </p>
     </header>
 
@@ -52,22 +43,22 @@
                 <li>
                     <span class="at-contact__notes-index">01</span>
                     <span class="at-contact__notes-body">
-                        <strong>@L("One working day", "يوم عمل واحد")</strong>
-                        @L("Replies leave the desk within one working day, Monday to Friday.", "تُرسل الردود من المكتب خلال يوم عمل واحد، من الاثنين إلى الجمعة.")
+                        <strong>@T("Horology.Contact.OneWorkingDay")</strong>
+                        @T("Horology.Contact.RepliesLeaveTheDeskWithinOne")
                     </span>
                 </li>
                 <li>
                     <span class="at-contact__notes-index">02</span>
                     <span class="at-contact__notes-body">
-                        <strong>@L("References welcome", "المراجع مرحّب بها")</strong>
-                        @L("Include a reference or case number and we will pull the file before replying.", "أرفق رقم المرجع أو الملف وسنستدعي الملف قبل الرد.")
+                        <strong>@T("Horology.Contact.ReferencesWelcome")</strong>
+                        @T("Horology.Contact.IncludeAReferenceOrCaseNumberAndWe")
                     </span>
                 </li>
                 <li>
                     <span class="at-contact__notes-index">03</span>
                     <span class="at-contact__notes-body">
-                        <strong>@L("Held in confidence", "محفوظة بسرّية")</strong>
-                        @L("Correspondence stays with the desk and is never shared or resold.", "تبقى المراسلات لدى المكتب ولا تُشارك أو تُباع أبدًا.")
+                        <strong>@T("Horology.Contact.HeldInConfidence")</strong>
+                        @T("Horology.Contact.CorrespondenceStaysWithTheDeskAnd")
                     </span>
                 </li>
             </ul>

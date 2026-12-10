@@ -17,19 +17,10 @@
 @inject Nop.Core.Caching.IStaticCacheManager staticCacheManager
 @inject IThemeContext themeContext
 
-@functions {
-    //Hardcoded theme copy stays in the view (no locale-resource seed), but every
-    //visible string is bilingual so an RTL store reads as Arabic, not translated
-    //English laid out backwards.
-    bool Rtl { get; set; }
-    string L(string en, string ar) => Rtl ? ar : en;
-}
-
 @{
     //Horology homepage. The commerce widget zones are kept for plugins;
     //the hero itself is art-directed and no longer hosts the demo slider.
     Layout = "_ColumnsOne";
-    Rtl = await Html.ShouldUseRtlThemeAsync();
 
     var store = await storeContext.GetCurrentStoreAsync();
     var storeId = store?.Id ?? 0;
@@ -245,7 +236,7 @@
     }
 
     var exploreUrl = collectionUrl ?? "#collection-edit";
-    var exploreLabel = collectionRoot != null ? L("Open the catalogue", "افتح الكتالوج") : L("Browse the collection", "تصفّح المجموعة");
+    var exploreLabel = collectionRoot != null ? T("Horology.Home.OpenTheCatalogue") : T("Horology.Home.BrowseTheCollection");
     var year = DateTime.UtcNow.Year;
 }
 <div class="page home-page">
@@ -257,37 +248,36 @@
         @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HomepageTop })
         <section class="at-hero" aria-labelledby="at-hero-title">
             <div class="at-hero__copy">
-                <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @L("Catalogue", "الكتالوج") · @year</p>
+                <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @T("Horology.Home.Catalogue") · @year</p>
                 <h1 class="at-hero__title" id="at-hero-title">
-                    @L("Measured time,", "زمنٌ محسوب،")
-                    <em>@L("kept on file.", "محفوظٌ في السجل.")</em>
+                    @T("Horology.Home.MeasuredTime")
+                    <em>@T("Horology.Home.KeptOnFile")</em>
                 </h1>
                 <p class="at-hero__lede">
-                    @L("A working index of mechanical watches — references, movements, case sizes and condition, each one recorded on its own card and kept in order.",
-                       "فهرس عملي للساعات الميكانيكية — المراجع والحركات وأحجام العلب والحالة، كلٌّ منها مسجّل على بطاقته ومرتّب في مكانه.")
+                    @T("Horology.Home.AWorkingIndexOfMechanicalWatches")
                 </p>
                 <div class="at-hero__actions">
                     <a href="@exploreUrl" class="button-1 at-btn">@exploreLabel</a>
-                    <a href="@newProductsUrl" class="button-2 at-btn at-btn--ghost">@L("Recent filings", "أحدث الإضافات")</a>
+                    <a href="@newProductsUrl" class="button-2 at-btn at-btn--ghost">@T("Horology.Home.RecentFilings")</a>
                 </div>
-                <ul class="at-hero__meta" aria-label="@L("Horology services", "خدمات هورولوجي")">
-                    <li>@(departmentTiles.Count > 0 ? $"{departmentTiles.Count} " + L("reference drawers", "أدراج مراجع") : L("Reference drawers", "أدراج المراجع"))</li>
-                    <li>@L("Secure checkout", "دفع آمن")</li>
-                    <li><a href="@contactUrl">@L("Client desk", "مكتب العملاء")</a></li>
+                <ul class="at-hero__meta" aria-label="@T("Horology.Home.HorologyServices")">
+                    <li>@(departmentTiles.Count > 0 ? $"{departmentTiles.Count} " + T("Horology.Home.ReferenceDrawers") : T("Horology.Home.ReferenceDrawers2"))</li>
+                    <li>@T("Horology.Home.SecureCheckout")</li>
+                    <li><a href="@contactUrl">@T("Horology.Home.ClientDesk")</a></li>
                 </ul>
             </div>
             <figure class="at-hero__media">
                 <picture>
                     <source type="image/webp" srcset="@heroWebp" sizes="@heroSizes" />
-                    <img class="at-hero__image" src="@heroImage" srcset="@heroImage 1408w" sizes="@heroSizes" alt="@L("A skeleton chronograph resting on a watchmaker's bench", "ساعة كرونوغراف مكشوفة على طاولة صانع الساعات")" width="1408" height="768" fetchpriority="high" decoding="async" />
+                    <img class="at-hero__image" src="@heroImage" srcset="@heroImage 1408w" sizes="@heroSizes" alt="@T("Horology.Home.ASkeletonChronographRestingOnA")" width="1408" height="768" fetchpriority="high" decoding="async" />
                 </picture>
-                <span class="at-hero__edition" aria-hidden="true">@L("Catalogue", "كتالوج") @year</span>
+                <span class="at-hero__edition" aria-hidden="true">@T("Horology.Home.Catalogue2") @year</span>
             </figure>
             <aside class="at-hero__plate">
                 @if (heroProduct != null)
                 {
                     <a class="at-hero__plate-link" href="@heroProductUrl">
-                        <span class="at-hero__plate-kicker">@L("Index card · No. 01", "بطاقة فهرس · رقم ٠١")</span>
+                        <span class="at-hero__plate-kicker">@T("Horology.Home.IndexCardNo01")</span>
                         <span class="at-hero__plate-name">@heroProduct.Name</span>
                         <span class="at-hero__plate-meta">
                             @if (!string.IsNullOrEmpty(heroProduct.ProductPrice.Price))
@@ -301,20 +291,20 @@
                 else
                 {
                     <span class="at-hero__plate-kicker">@brandName</span>
-                    <span class="at-hero__plate-name">@L("The current filing", "أحدث تسجيل")</span>
+                    <span class="at-hero__plate-name">@T("Horology.Home.TheCurrentFiling")</span>
                 }
             </aside>
         </section>
 
-        <section class="at-assurances" aria-label="@L("Horology assurances", "ضمانات هورولوجي")" data-at-reveal>
+        <section class="at-assurances" aria-label="@T("Horology.Home.HorologyAssurances")" data-at-reveal>
             <article class="at-assurance">
                 <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true" focusable="false">
                     <path d="M6 10.5 16 5l10 5.5v11L16 27 6 21.5v-11Z" />
                     <path d="m6 10.5 10 5.5 10-5.5M16 16v11" />
                 </svg>
                 <div>
-                    <h3>@L("Provenance on file", "المصدر موثّق")</h3>
-                    <p>@L("Every reference is recorded with its source, movement and condition.", "كل مرجع مسجّل بمصدره وحركته وحالته.")</p>
+                    <h3>@T("Horology.Home.ProvenanceOnFile")</h3>
+                    <p>@T("Horology.Home.EveryReferenceIsRecordedWithIts")</p>
                 </div>
             </article>
             <article class="at-assurance">
@@ -323,8 +313,8 @@
                     <path d="m11.5 16 3 3 6-7" />
                 </svg>
                 <div>
-                    <h3>@L("Secure settlement", "دفع آمن")</h3>
-                    <p>@L("Cart, account and checkout run on nopCommerce's verified flows.", "السلة والحساب والدفع تعمل عبر مسارات nopCommerce الموثوقة.")</p>
+                    <h3>@T("Horology.Home.SecureSettlement")</h3>
+                    <p>@T("Horology.Home.CartAccountAndCheckoutRunOn")</p>
                 </div>
             </article>
             <article class="at-assurance">
@@ -333,8 +323,8 @@
                     <path d="m7 10 9 7 9-7" />
                 </svg>
                 <div>
-                    <h3>@L("Client desk", "مكتب العملاء")</h3>
-                    <p><a href="@contactUrl">@L("Write to the client desk", "راسل مكتب العملاء")</a> @L("and a real person answers.", "وسيجيبك شخص حقيقي.")</p>
+                    <h3>@T("Horology.Home.ClientDesk")</h3>
+                    <p><a href="@contactUrl">@T("Horology.Home.WriteToTheClientDesk")</a> @T("Horology.Home.AndARealPersonAnswers")</p>
                 </div>
             </article>
         </section>
@@ -346,11 +336,11 @@
             <section class="at-departments at-section" aria-labelledby="at-departments-title" data-at-reveal>
                 <header class="at-section__head">
                     <div>
-                        <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @L("The drawers", "الأدراج")</p>
-                        <h2 class="at-section__title" id="at-departments-title">@L("The collection,", "المجموعة،") <em>@L("in drawers.", "في أدراجها.")</em></h2>
+                        <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @T("Horology.Home.TheDrawers")</p>
+                        <h2 class="at-section__title" id="at-departments-title">@T("Horology.Home.TheCollection") <em>@T("Horology.Home.InDrawers")</em></h2>
                     </div>
                     <a class="at-section__link" href="@collectionUrl">
-                        @L("Open the index", "افتح الفهرس") <span aria-hidden="true">→</span>
+                        @T("Horology.Home.OpenTheIndex") <span aria-hidden="true">→</span>
                     </a>
                 </header>
                 <div class="at-department-mosaic">
@@ -375,7 +365,7 @@
                                 {
                                     <span class="at-tile__note">@tile.Description</span>
                                 }
-                                <span class="at-tile__cta">@L("Open drawer", "افتح الدرج") <span aria-hidden="true">→</span></span>
+                                <span class="at-tile__cta">@T("Horology.Home.OpenDrawer") <span aria-hidden="true">→</span></span>
                             </span>
                         </a>
                     }
@@ -396,19 +386,18 @@
             <section id="collection-edit" class="at-edit at-section" aria-labelledby="at-edit-title" data-at-reveal>
                 <header class="at-section__head">
                     <div>
-                        <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @L("The cabinet", "الخزانة")</p>
-                        <h2 class="at-section__title" id="at-edit-title">@L("Recent", "أحدث") <em>@L("filings.", "الإضافات.")</em></h2>
+                        <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @T("Horology.Home.TheCabinet")</p>
+                        <h2 class="at-section__title" id="at-edit-title">@T("Horology.Home.Recent") <em>@T("Horology.Home.Filings")</em></h2>
                     </div>
                     <a class="at-section__link" href="@exploreUrl">
-                        @L("See the full index", "اطّلع على الفهرس الكامل") <span aria-hidden="true">→</span>
+                        @T("Horology.Home.SeeTheFullIndex") <span aria-hidden="true">→</span>
                     </a>
                 </header>
                 <p class="at-edit__lede">
-                    @L("A short pull from the cabinet — references chosen to sit together, each with its movement, case size and condition printed on the card.",
-                       "مختارات من الخزانة — مراجع اختيرت لتُعرض معًا، وعلى بطاقة كلٍّ منها حركتها وحجم علبتها وحالتها.")
+                    @T("Horology.Home.AShortPullFromTheCabinetReferences")
                 </p>
                 <div class="at-edit__rail">
-                    <div class="swiper at-edit__swiper" id="at-showcase-swiper" aria-label="Recent filings">
+                    <div class="swiper at-edit__swiper" id="at-showcase-swiper" aria-label="@T("Horology.Home.RecentFilings")">
                         <div class="swiper-wrapper at-edit__grid">
                             @foreach (var item in showcaseProducts)
                             {
@@ -422,8 +411,8 @@
                         <span class="at-rail__count" aria-hidden="true"></span>
                         <div class="at-rail__pagination swiper-pagination"></div>
                         <div class="at-rail__arrows">
-                            <button type="button" class="at-rail__arrow swiper-button-prev" aria-label="Previous reference"></button>
-                            <button type="button" class="at-rail__arrow swiper-button-next" aria-label="Next reference"></button>
+                            <button type="button" class="at-rail__arrow swiper-button-prev" aria-label="@T("Horology.Home.PreviousReference")"></button>
+                            <button type="button" class="at-rail__arrow swiper-button-next" aria-label="@T("Horology.Home.NextReference")"></button>
                         </div>
                     </div>
                 </div>
@@ -442,26 +431,25 @@
             <figure class="at-editorial__media">
                 <picture>
                     <source type="image/webp" srcset="@editorialWebp" sizes="@editorialSizes" />
-                    <img src="@editorialImage" srcset="@editorialImage 1408w" sizes="@editorialSizes" alt="A watchmaker working at the bench" width="1408" height="768" loading="lazy" decoding="async" />
+                    <img src="@editorialImage" srcset="@editorialImage 1408w" sizes="@editorialSizes" alt="@T("Horology.Home.WatchmakerAtBench")" width="1408" height="768" loading="lazy" decoding="async" />
                 </picture>
                 <figcaption>
-                    <span>@L("Bench note no. 01", "ملاحظة الورشة رقم ٠١")</span>
-                    <span>@L("Movement & case", "الحركة والعلبة")</span>
+                    <span>@T("Horology.Home.BenchNoteNo01")</span>
+                    <span>@T("Horology.Home.MovementCase")</span>
                 </figcaption>
             </figure>
             <div class="at-editorial__copy">
-                <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @L("How we file", "كيف نسجّل")</p>
-                <h2 id="at-editorial-title">@L("Records of", "سجلاتٌ") <em>@L("consequence.", "ذات قيمة.")</em></h2>
+                <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @T("Horology.Home.HowWeFile")</p>
+                <h2 id="at-editorial-title">@T("Horology.Home.RecordsOf") <em>@T("Horology.Home.Consequence")</em></h2>
                 <p>
-                    @L("A watch is only as good as what can be verified. We record the reference, the movement, the case measurement and the condition, and we leave the speculation off the card. What is not known is marked unknown.",
-                       "لا قيمة لساعة إلا بما يمكن التحقق منه. نسجّل المرجع والحركة وقياس العلبة والحالة، ونُبقي التخمين خارج البطاقة. وما لا نعرفه يُكتب مجهولًا.")
+                    @T("Horology.Home.AWatchIsOnlyAsGoodAsWhatCanBe")
                 </p>
                 <ol class="at-editorial__index">
-                    <li><span>01</span> @L("Reference first", "المرجع أولًا")</li>
-                    <li><span>02</span> @L("Movement documented", "الحركة موثّقة")</li>
-                    <li><span>03</span> @L("Condition stated", "الحالة مذكورة")</li>
+                    <li><span>01</span> @T("Horology.Home.ReferenceFirst")</li>
+                    <li><span>02</span> @T("Horology.Home.MovementDocumented")</li>
+                    <li><span>03</span> @T("Horology.Home.ConditionStated")</li>
                 </ol>
-                <a href="@contactUrl" class="at-link-arrow">@L("Write to the client desk", "راسل مكتب العملاء") <span aria-hidden="true">→</span></a>
+                <a href="@contactUrl" class="at-link-arrow">@T("Horology.Home.WriteToTheClientDesk") <span aria-hidden="true">→</span></a>
             </div>
         </section>
 
@@ -469,13 +457,12 @@
         {
             <section class="at-house at-section" aria-labelledby="at-house-title" data-at-reveal>
                 <div class="at-house__lead">
-                    <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @L("Other drawers", "أدراج أخرى")</p>
-                    <h2 class="at-house__title" id="at-house-title">@L("The wider", "الفهرس") <em>@L("index.", "الأوسع.")</em></h2>
+                    <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @T("Horology.Home.OtherDrawers")</p>
+                    <h2 class="at-house__title" id="at-house-title">@T("Horology.Home.TheWider") <em>@T("Horology.Home.Index")</em></h2>
                     <p class="at-house__copy">
-                        @L("The cabinet holds more than one shelf. The other drawers keep the same standard — plainly described, filed the same way.",
-                           "تضمّ الخزانة أكثر من رف. تحتفظ بقية الأدراج بالمعيار نفسه — وصفٌ واضح وترتيبٌ واحد.")
+                        @T("Horology.Home.TheCabinetHoldsMoreThanOneShelfThe")
                     </p>
-                    <a href="@newProductsUrl" class="at-link-arrow">@L("Recent filings", "أحدث الإضافات") <span aria-hidden="true">→</span></a>
+                    <a href="@newProductsUrl" class="at-link-arrow">@T("Horology.Home.RecentFilings") <span aria-hidden="true">→</span></a>
                 </div>
                 <ol class="at-house__index">
                     @{ var housePosition = 0; }

@@ -30,6 +30,64 @@ and local tooling/docs were re-applied on top. Local DB was backed up to
 - Frontend performance pass, WebP catalog images (`PictureBinary`, MIME `image/webp`),
   Horology identity, RTL, all preserved nop form/AJAX/widget contracts.
 
+## [2026-12-10] — complete Arabic (RTL) localization
+
+The storefront is now fully Arabic with no hardcoded English in the theme, and no
+language-specific code in the views. Verified by crawling 21 public and 8
+authenticated pages for raw resource keys: **0 found**.
+
+### Added — translation data
+- `App_Data/Localization/ar-EG.nopres.xml` — 2,615 locale string resources in nop's
+  native language-pack format (admin-importable). Covers all 2,484 public nop keys
+  plus 136 theme keys.
+- `scripts/localization/ar-eg-resources.sql` — the same pack as idempotent SQL,
+  generated from the XML, for seeding a fresh database in one command.
+- `scripts/localization/ar-eg-localized-entities.sql` — 348 `LocalizedProperty`
+  rows for record names the pack cannot reach: 249 countries, 27 governorates,
+  20 menu items, 15 topic titles/bodies, 12 currencies, 5 menus, 4 store
+  title/description fields, plus categories, delivery dates, availability ranges,
+  shipping methods and return reasons/actions.
+- `scripts/localization/ar-eg-message-templates.sql` — 108 rows localizing all 54
+  active email templates (subject + body). Tokens (`%Order.OrderNumber%`),
+  `%if (...) … endif%` control flow and HTML are preserved verbatim; verified by
+  diffing token and tag multisets against the English originals.
+
+Note: the 856 pre-existing Arabic-language rows contained **English text** (zero
+Arabic script), so the pack translates the full 2,484-key public corpus rather than
+filling gaps in a partial translation.
+
+### Changed — theme
+- Removed the `bool Rtl` + `string L(en, ar)` bilingual helper from 14 views
+  (113 hardcoded string pairs). Copy now goes through `@T("Horology.*")`, so it is
+  editable in Admin → Languages instead of in Razor. Net −129 lines.
+- Interpolated labels became format resources (`Horology.Catalog.IndexSummary.Objects`,
+  `Horology.Product.Views`, `Horology.Catalog.DepartmentDescription`) so the count
+  and its noun stay one translatable unit — Arabic word order differs from English.
+- Localized the remaining bare English text nodes and a11y attributes found by a
+  full sweep: product assurance strip, dossier eyebrow, homepage section eyebrows,
+  carousel `aria-label`s, hero image `alt`, and `MPN`.
+- Replaced nop's untranslated `Payment is not required` checkout placeholder with
+  `Horology.Checkout.PaymentNotRequired`.
+
+### Changed — RTL CSS
+- Dropped 12 `direction: ltr` workarounds that existed only to prop up English
+  copy. On Arabic they reversed the bidi run and parked terminal punctuation at the
+  visual start of each line. Two remain, both for genuinely Latin/numeric runs
+  (rating stars, prices/SKUs).
+- Removed `letter-spacing` and `text-transform: uppercase` from RTL eyebrow rules —
+  tracking splits Arabic cursive joins and the script has no case.
+- Loosened Arabic display leading (`line-height` 1.02→1.32, 1.04→1.34) and dropped
+  negative tracking on the auth headline; two-line Arabic headlines were colliding.
+
+### Verified
+- 0 raw resource keys across `/`, catalog, cart, login, register, contact, checkout
+  and the 8 authenticated customer pages.
+- Contact form submits and the queued email renders with an Arabic subject and body.
+- Registration and login validation messages render in Arabic.
+- `<html lang="ar" dir="rtl">` with no horizontal overflow (`scrollWidth ==
+  clientWidth`). Remaining Latin text is brand/model names, SKUs and the language
+  selector — product data, not UI.
+
 ## [2026-12-02] — frontend performance pass
 
 First-load work: image bytes, font loading, lazy/decoding attributes, script parsing,

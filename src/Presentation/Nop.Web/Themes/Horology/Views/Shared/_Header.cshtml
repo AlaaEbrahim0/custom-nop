@@ -8,21 +8,14 @@
    Views/Shared/Components/Logo/Default.cshtml), which renders the admin-uploaded
    logo when one is configured and the Horology wordmark otherwise. *@
 
-@functions {
-    bool Rtl { get; set; }
-    string L(string en, string ar) => Rtl ? ar : en;
-}
-
 @{
     var searchUrl = Url.RouteUrl(NopRouteNames.General.SEARCH);
 
-    @* No locale key in this store names a display theme (checked against
-       LocaleStringResource), and the theme has no business writing to it, so the two
-       strings the control needs are supplied per culture here. *@
-    var usesRtlTheme = await Html.ShouldUseRtlThemeAsync();
-    Rtl = usesRtlTheme;
-    var themeLabel = usesRtlTheme ? "المظهر" : "Theme";
-    var themeHint = usesRtlTheme ? "التبديل بين الوضع الفاتح والوضع الداكن" : "Switch between light and dark";
+    // The display-theme control needs two strings nop does not ship a key for.
+    // They live in the store's locale resources so a third language only needs
+    // a translation, not a code change.
+    var themeLabel = T("Horology.Header.ThemeToggle");
+    var themeHint = T("Horology.Header.ThemeToggleHint");
 }
 
 <header class="header">
@@ -40,7 +33,7 @@
 
             <p class="at-header__promise">
                 <span class="at-header__promise-mark" aria-hidden="true"></span>
-                @L("Curated references & measured time", "مراجع مختارة وزمنٌ محسوب")
+                @T("Horology.Header.CuratedReferencesMeasuredTime")
             </p>
 
             <div class="at-header__utility">
@@ -48,7 +41,7 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 6.75h15a.75.75 0 0 1 .75.75v9a.75.75 0 0 1-.75.75h-15a.75.75 0 0 1-.75-.75v-9a.75.75 0 0 1 .75-.75Zm15 .75L12 13.5 4.5 7.5" />
                     </svg>
-                    @L("Client desk", "مكتب العملاء")
+                    @T("Horology.Header.ClientDesk")
                 </a>
             </div>
         </div>
@@ -106,8 +99,8 @@
         <div class="at-search__scrim" data-ms-drawer-close aria-hidden="true"></div>
         <div class="at-search__panel">
             <div class="at-search__head">
-                <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @L("Search the index", "ابحث في الفهرس")</p>
-                <p class="at-search__hint">@L("Esc to close", "اضغط Esc للإغلاق")</p>
+                <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @T("Horology.Header.SearchTheIndex")</p>
+                <p class="at-search__hint">@T("Horology.Header.EscToClose")</p>
                 <button type="button" class="at-search__close" data-ms-drawer-close>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false">
                         <path stroke-linecap="round" d="m6 6 12 12M18 6 6 18" />

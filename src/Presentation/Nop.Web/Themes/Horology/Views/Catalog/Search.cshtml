@@ -1,9 +1,4 @@
 @model Nop.Web.Models.Catalog.SearchModel
-@functions {
-    bool Rtl { get; set; }
-    string L(string en, string ar) => Rtl ? ar : en;
-}
-
 @{
     //Theme override of Views/Catalog/Search.cshtml. Field names, ids, the
     //advanced-search toggle script and every widget zone are the base view's; the
@@ -15,7 +10,6 @@
     //page class
     NopHtml.AppendPageCssClassParts("html-search-page");
 
-    Rtl = await Html.ShouldUseRtlThemeAsync();
 }
 <script asp-location="Footer">
     $(function() {
@@ -39,7 +33,7 @@
 
 <div class="page search-page">
     <div class="page-title">
-        <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @L("Archive search", "البحث في الفهرس")</p>
+        <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @T("Horology.Catalog.ArchiveSearch")</p>
         <h1>@T("Search")</h1>
     </div>
     <div class="page-body">

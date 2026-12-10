@@ -50,6 +50,7 @@ required. Full walkthrough: **[CUSTOMIZATION.md](CUSTOMIZATION.md)**.
 - [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md) — tokens, dark/light modes, contrast, RTL.
 - [COMPONENTS.md](COMPONENTS.md) — the view components and shared partials you can reuse/replace.
 - [CUSTOMIZATION.md](CUSTOMIZATION.md) — rebrand a store, create a new theme from this base, add components/assets safely.
+- [LOCALIZATION.md](LOCALIZATION.md) — the Arabic/RTL storefront: resource pack, entity + email translation, adding a third language, RTL rules.
 - [DEVELOPMENT.md](DEVELOPMENT.md) — local workflow, editing conventions, manual test checklist, debugging.
 - [INSTALLATION.md](INSTALLATION.md) — install, verify, upgrade, rollback.
 - [VERIFICATION.md](VERIFICATION.md) — what was actually checked vs. needs a running store.

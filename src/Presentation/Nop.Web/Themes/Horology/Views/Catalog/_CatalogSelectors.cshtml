@@ -1,8 +1,4 @@
 @model CatalogProductsModel
-@functions {
-    bool Rtl { get; set; }
-    string L(string en, string ar) => Rtl ? ar : en;
-}
 @*Theme override of Views/Catalog/_CatalogSelectors.cshtml. Every selector the
   catalog AJAX relies on is untouched: [data-viewmode] plus its `selected` class,
   #products-orderby and #products-pagesize, and the three footer scripts verbatim.*@
@@ -16,7 +12,6 @@
 }
 
 @{
-    Rtl = await Html.ShouldUseRtlThemeAsync();
 
     // Only rendered when this page actually has a filter panel to open; pages that
     // call the selectors without the CatalogFilters section (recently added) keep
@@ -35,7 +30,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false">
                 <path stroke-linecap="round" d="M4 7h9m4 0h3M4 17h3m4 0h9M15.5 4.5v5M7.5 14.5v5" />
             </svg>
-            <span>@L("Filters", "عوامل التصفية")</span>
+            <span>@T("Horology.Catalog.Filters")</span>
             <span class="at-filter-trigger__count" data-at-filter-count hidden>0</span>
         </button>
     }

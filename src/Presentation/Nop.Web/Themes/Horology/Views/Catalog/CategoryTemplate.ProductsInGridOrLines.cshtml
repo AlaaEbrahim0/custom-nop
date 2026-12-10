@@ -1,10 +1,5 @@
 @model CategoryModel
 
-@functions {
-    bool Rtl { get; set; }
-    string L(string en, string ar) => Rtl ? ar : en;
-}
-
 @using Nop.Core.Domain.Catalog
 @using Nop.Core.Domain.Common
 @using Nop.Core.Domain.Seo
@@ -24,7 +19,6 @@
     //page class
     NopHtml.AppendPageCssClassParts("html-category-page");
 
-    Rtl = await Html.ShouldUseRtlThemeAsync();
 
     if (seoSettings.CanonicalUrlsEnabled)
     {
@@ -39,10 +33,12 @@
     var subCategoryCount = Model.SubCategories?.Count ?? 0;
     // A department with no direct products is a shelf of collections, not an
     // empty index. Saying "0 objects" above three subcategory cards is misleading.
+    // Both branches go through locale resources so the count and its noun stay
+    // one translatable unit (Arabic word order differs from English).
     var indexSummary = totalProducts > 0
-        ? $"{totalProducts} " + L(totalProducts == 1 ? "object" : "objects", "قطعة")
+        ? T(totalProducts == 1 ? "Horology.Catalog.IndexSummary.Objects.One" : "Horology.Catalog.IndexSummary.Objects", totalProducts)
         : subCategoryCount > 0
-            ? $"{subCategoryCount} " + L(subCategoryCount == 1 ? "collection" : "collections", "مجموعة")
+            ? T(subCategoryCount == 1 ? "Horology.Catalog.IndexSummary.Collections.One" : "Horology.Catalog.IndexSummary.Collections", subCategoryCount)
             : null;
 }
 @*category breadcrumb*@
@@ -90,7 +86,7 @@
 <div class="page category-page at-catalog">
     <header class="at-catalog__hero">
         <div class="at-catalog__hero-copy">
-            <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @L("The catalogue index", "فهرس الكتالوج")@(indexSummary is null ? string.Empty : $" · {indexSummary}")</p>
+            <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @T("Horology.Catalog.TheCatalogueIndex")@(indexSummary is null ? string.Empty : $" · {indexSummary}")</p>
             <div class="page-title at-catalog__title">
                 <h1>@Model.Name</h1>
             </div>
@@ -102,14 +98,14 @@
             }
             else
             {
-                <p class="at-catalog__description">@L($"A considered selection from the {Model.Name} department, edited for material honesty and lasting use.", $"مختارات مدروسة من قسم {Model.Name}، منتقاة لأمانة موادها وطول عمرها.")</p>
+                <p class="at-catalog__description">@T("Horology.Catalog.DepartmentDescription", Model.Name)</p>
             }
         </div>
-        <aside class="at-catalog__seal" aria-label="@L("Horology standard", "معيار هورولوجي")">
+        <aside class="at-catalog__seal" aria-label="@T("Horology.Catalog.HorologyStandard")">
             <span class="at-catalog__seal-mark" aria-hidden="true">◇</span>
             <div>
-                <p class="at-catalog__seal-title">@L("Horology standard", "معيار هورولوجي")</p>
-                <p class="at-catalog__seal-copy">@L("Every object is catalogued, checked and dispatched with care.", "كل قطعة تُفهرس وتُفحص وتُشحن بعناية.")</p>
+                <p class="at-catalog__seal-title">@T("Horology.Catalog.HorologyStandard")</p>
+                <p class="at-catalog__seal-copy">@T("Horology.Catalog.EveryObjectIsCataloguedCheckedAnd")</p>
             </div>
         </aside>
     </header>
@@ -150,7 +146,7 @@
             <div class="product-grid featured-product-grid at-section">
                 <header class="at-section__head">
                     <div>
-                        <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> Curated highlights</p>
+                        <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @T("Horology.Catalog.CuratedHighlights")</p>
                         <h2 class="at-section__title">@T("Products.FeaturedProducts")</h2>
                     </div>
                 </header>

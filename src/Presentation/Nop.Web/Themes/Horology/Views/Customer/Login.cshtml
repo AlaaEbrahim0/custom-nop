@@ -4,13 +4,6 @@
 
 @inject IWebHelper webHelper
 
-@functions {
-    //The editorial panel is theme copy with no locale key, so it is written
-    //bilingually here: an RTL store must not get English prose laid out backwards.
-    bool Rtl { get; set; }
-    string L(string en, string ar) => Rtl ? ar : en;
-}
-
 @* Horology override of Views/Customer/Login.cshtml.
 
    The sign-in surface is now a two-panel entrance: an editorial welcome panel
@@ -35,7 +28,6 @@
     //page class
     NopHtml.AppendPageCssClassParts("html-login-page");
 
-    Rtl = await Html.ShouldUseRtlThemeAsync();
 
     //register URL with return URL (if specified)
     var registerUrl = Url.RouteUrl(NopRouteNames.Standard.REGISTER, new { returnUrl = this.Context.Request.Query["returnUrl"] }, webHelper.GetCurrentRequestProtocol());
@@ -51,22 +43,21 @@
             @await Component.InvokeAsync(typeof(LogoViewComponent))
 
             <div class="at-auth__intro-copy">
-                <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @L("Client access", "دخول العملاء")</p>
-                <p class="at-auth__intro-title">@L("The client desk,", "مكتب العملاء،")<br /><em>@L("kept close.", "قريبٌ منك.")</em></p>
+                <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @T("Horology.Account.ClientAccess")</p>
+                <p class="at-auth__intro-title">@T("Horology.Account.TheClientDesk")<br /><em>@T("Horology.Account.KeptClose")</em></p>
                 <p class="at-auth__intro-text">
-                    @L("Follow your orders, keep a private list of objects and move through checkout without repeating what we already know.",
-                       "تابع طلباتك، واحتفظ بقائمة خاصة من القطع، وأتمّ الدفع دون تكرار ما نعرفه عنك مسبقًا.")
+                    @T("Horology.Account.FollowYourOrdersKeepAPrivateListOf")
                 </p>
             </div>
 
             <ul class="at-auth__notes">
-                <li><span>01</span> @L("Order history & dispatch notes", "سجل الطلبات وملاحظات الإرسال")</li>
-                <li><span>02</span> @L("Saved addresses and private lists", "عناوين محفوظة وقوائم خاصة")</li>
-                <li><span>03</span> @L("First word on new releases", "أول من يعلم بالإصدارات الجديدة")</li>
+                <li><span>01</span> @T("Horology.Account.OrderHistoryDispatchNotes")</li>
+                <li><span>02</span> @T("Horology.Account.SavedAddressesAndPrivateLists")</li>
+                <li><span>03</span> @T("Horology.Account.FirstWordOnNewReleases")</li>
             </ul>
 
             <a class="at-auth__back" href="@Url.RouteUrl(NopRouteNames.General.HOMEPAGE)">
-                <span aria-hidden="true">←</span> @L("Return to the shop", "العودة إلى المتجر")
+                <span aria-hidden="true">←</span> @T("Horology.Account.ReturnToTheShop")
             </a>
         </aside>
 

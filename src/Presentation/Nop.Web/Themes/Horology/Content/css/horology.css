@@ -7815,41 +7815,14 @@ input[type="radio"] {
   text-transform: none;
 }
 
-/* The editorial sections above are hardcoded English on every culture. In an
-   RTL document the bidi algorithm parks their terminal punctuation at the
-   visual start (".distinction", ".quiet confidence"); isolate the English copy
-   and keep the mirrored right-hand alignment. */
-[dir="rtl"] .at-hero__title,
-[dir="rtl"] .at-hero__title em,
-[dir="rtl"] .at-hero__lede,
-[dir="rtl"] .at-editorial__copy h2,
-[dir="rtl"] .at-editorial__copy h2 em,
-[dir="rtl"] .at-editorial__copy > p,
-[dir="rtl"] .at-editorial__index,
-[dir="rtl"] .at-link-arrow,
-[dir="rtl"] .at-covenant,
-[dir="rtl"] .at-footer__dispatch-copy,
-[dir="rtl"] .at-footer__blurb {
-  direction: ltr;
-  text-align: right;
-}
+/* Editorial copy is localized, so it is laid out in the document's own
+   direction. Do not force direction:ltr here: on the Arabic storefront that
+   parks terminal punctuation at the visual start of every line. */
 
-/* Checkout hero/rail: the label above the form is localized, but the headline,
-   lede and assistance copy are English. Isolate only those lines. */
-[dir="rtl"] .at-checkout__lede,
-[dir="rtl"] .at-checkout__rail-inner h2,
-[dir="rtl"] .at-checkout__rail-copy {
-  direction: ltr;
-  text-align: right;
-}
-
-[dir="rtl"] .at-covenants__head {
-  direction: ltr;
-}
-
-/* These headings are English on the Arabic storefront. The RTL token block
-   re-points --font-display at Cairo, so name the editorial serif explicitly and
-   restore the tighter display leading. */
+/* Display headings are localized too, so they run in the document direction.
+   The RTL token block re-points --font-display at Cairo; name the editorial
+   serif explicitly for the sections that keep it, and give Arabic the looser
+   leading its ascenders and descenders need. */
 [dir="rtl"] .at-hero__title,
 [dir="rtl"] .at-hero__title em,
 [dir="rtl"] .at-editorial__copy h2,
@@ -7874,15 +7847,18 @@ input[type="radio"] {
 
 [dir="rtl"] .at-hero__title,
 [dir="rtl"] .at-hero__title em {
-  line-height: 1.02;
+  /* Arabic stacks ascenders and descenders on the same baseline. Latin display
+     leading (1.02) collides two-line headlines; Arabic needs real air. */
+  line-height: 1.32;
 }
 
 [dir="rtl"] .at-hero__title em {
   font-style: italic;
 }
 
-/* Editorial eyebrow labels are English too; restore the letterspaced caps and
-   put the rule before the label rather than after it. */
+/* Eyebrow labels are localized, so they run in the document direction. Arabic
+   keeps its own script: no letter-spacing (it breaks cursive joining) and no
+   forced LTR (it would swap the rule and the label). */
 [dir="rtl"] .at-hero__copy .at-eyebrow,
 [dir="rtl"] .at-editorial__copy .at-eyebrow,
 [dir="rtl"] .at-covenants__head .at-eyebrow,
@@ -7891,10 +7867,9 @@ input[type="radio"] {
 [dir="rtl"] .at-checkout__rail .at-eyebrow,
 [dir="rtl"] .at-pdp__kicker .at-eyebrow,
 [dir="rtl"] .at-catalog__hero .at-eyebrow {
-  direction: ltr;
   font-family: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 /* In the hero, checkout masthead, product kicker and catalog masthead the copy
@@ -9348,18 +9323,17 @@ input[type="radio"] {
 [dir="rtl"] .at-auth__notes,
 [dir="rtl"] .at-auth__back,
 [dir="rtl"] .at-auth__switch > span {
-  direction: ltr;
-  text-align: right;
   font-family: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif;
 }
 
 [dir="rtl"] .at-auth__intro-title {
-  direction: ltr;
   text-align: right;
   font-family: 'Cormorant Garamond', 'Amiri', Georgia, serif;
   font-weight: 400;
-  letter-spacing: -0.015em;
-  line-height: 1.04;
+  /* Negative tracking and Latin leading both break Arabic: the script is
+     cursive (tracking splits joins) and needs room for its descenders. */
+  letter-spacing: 0;
+  line-height: 1.34;
 }
 
 [dir="rtl"] .at-auth__intro-title em {
@@ -9369,27 +9343,24 @@ input[type="radio"] {
 [dir="rtl"] .at-wishlist__heading .at-eyebrow,
 [dir="rtl"] .at-auth__intro .at-eyebrow,
 [dir="rtl"] .at-auth__head .at-eyebrow {
-  direction: ltr;
-  justify-content: flex-end;
+  justify-content: flex-start;
   font-family: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 [dir="rtl"] .at-wishlist__empty .at-eyebrow {
-  direction: ltr;
   justify-content: center;
   font-family: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 [dir="rtl"] .at-filter-sheet__head .at-eyebrow {
-  direction: ltr;
-  justify-content: flex-end;
+  justify-content: flex-start;
   font-family: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 [dir="rtl"] .at-wishlist__summary {

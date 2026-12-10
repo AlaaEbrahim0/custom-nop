@@ -1,10 +1,5 @@
 @model ProductDetailsModel
 
-@functions {
-    bool Rtl { get; set; }
-    string L(string en, string ar) => Rtl ? ar : en;
-}
-
 @using Nop.Core
 @using Nop.Core.Domain.Catalog
 @using Nop.Core.Domain.Seo
@@ -25,7 +20,6 @@
     //page class
     NopHtml.AppendPageCssClassParts("html-product-details-page");
 
-    Rtl = await Html.ShouldUseRtlThemeAsync();
 
     //canonical URL
     if (seoSettings.CanonicalUrlsEnabled)
@@ -81,8 +75,8 @@
                         <!--product videos-->
                         @await Html.PartialAsync("_ProductDetailsVideos", Model)
                         <p class="at-pdp__gallery-caption">
-                            <span>@L("Object study", "دراسة القطعة")</span>
-                            <span>@pictureCount @L(pictureCount == 1 ? "view" : "views", "صورة")</span>
+                            <span>@T("Horology.Product.ObjectStudy")</span>
+                            <span>@T(pictureCount == 1 ? "Horology.Product.Views.One" : "Horology.Product.Views", pictureCount)</span>
                         </p>
                     </div>
 
@@ -90,7 +84,7 @@
                         @await Html.PartialAsync("_Discontinued", Model)
 
                         <div class="at-pdp__kicker">
-                            <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @L("The reference", "المرجع")</p>
+                            <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @T("Horology.Product.TheReference")</p>
                             <span class="at-pdp__ref">
                                 @if (Model.ShowSku && !string.IsNullOrEmpty(Model.Sku))
                                 {
@@ -98,7 +92,7 @@
                                 }
                                 @if (Model.ShowManufacturerPartNumber && !string.IsNullOrEmpty(Model.ManufacturerPartNumber))
                                 {
-                                    <span>MPN @Model.ManufacturerPartNumber</span>
+                                    <span>@T("Horology.Product.Mpn") @Model.ManufacturerPartNumber</span>
                                 }
                             </span>
                         </div>
@@ -173,15 +167,15 @@
                         <div class="at-pdp__assurance">
                             <span>
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3.5 19 6.5v5c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9v-5l7-3Z" /></svg>
-                                Secure checkout
+                                @T("Horology.Product.SecureCheckout")
                             </span>
                             <a href="@shippingInfoUrl">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="M3.5 7.5h11v9h-11v-9Zm11 3h3l3 2.5v3.5h-6v-6Z" /><circle cx="7" cy="18" r="1.5" /><circle cx="17.5" cy="18" r="1.5" /></svg>
-                                Shipping &amp; returns
+                                @T("Horology.Product.ShippingAndReturns")
                             </a>
                             <a href="@Url.RouteUrl(NopRouteNames.General.CONTACT_US)">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 5.5h15v11h-8L7 20v-3.5H4.5v-11Z" /></svg>
-                                Client care
+                                @T("Horology.Product.ClientCare")
                             </a>
                         </div>
 
@@ -213,7 +207,7 @@
                 {
                     <section class="full-description at-pdp__dossier" data-at-reveal>
                         <header class="at-pdp__dossier-head">
-                            <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> The dossier</p>
+                            <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @T("Horology.Product.TheDossier")</p>
                             <h2>@T("Products.Details")</h2>
                         </header>
                         <div class="at-pdp__prose">

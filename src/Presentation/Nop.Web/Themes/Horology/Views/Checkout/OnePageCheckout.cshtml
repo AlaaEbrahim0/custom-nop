@@ -4,14 +4,9 @@
 @inject IWebHelper webHelper
 @inject IWorkContext workContext
 @inject ICustomerService _customerService
-@functions {
-    bool Rtl { get; set; }
-    string L(string en, string ar) => Rtl ? ar : en;
-}
 @{
     Layout = "_ColumnsOne";
 
-    Rtl = await Html.ShouldUseRtlThemeAsync();
 
     var storeLocation = webHelper.GetStoreLocation();
 
@@ -68,11 +63,11 @@
 
 <div class="page checkout-page at-checkout">
     <header class="at-checkout__hero">
-        <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @L("Protocol · settlement", "بروتوكول · تسوية")</p>
+        <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @T("Horology.Checkout.ProtocolSettlement")</p>
         <div class="page-title">
             <h1>@T("Checkout")</h1>
         </div>
-        <p class="at-checkout__lede">@L("Address, delivery and payment are handled in order. Your cart remains reserved while you complete the protocol.", "العنوان والتوصيل والدفع تُعالج بالترتيب. تبقى سلتك محجوزة حتى تُتمّ البروتوكول.")</p>
+        <p class="at-checkout__lede">@T("Horology.Checkout.AddressDeliveryAndPaymentAre")</p>
     </header>
     <div class="page-body checkout-data at-checkout__grid">
         @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.OpcContentBefore, additionalData = Model })
@@ -180,7 +175,7 @@
                 <div id="checkout-step-payment-method" class="step a-item" style="display: none;">
                     <form action="" id="co-payment-method-form" method="post">
                         <div id="checkout-payment-method-load">
-                            @*payment methods content will be loaded here*@ Payment is not required
+                            @*payment methods content will be loaded here*@ @T("Horology.Checkout.PaymentNotRequired")
                         </div>
                     </form>
                     <script asp-location="Footer">
@@ -207,7 +202,7 @@
                 <div id="checkout-step-payment-info" class="step a-item" style="display: none;">
                     <form action="" id="co-payment-info-form" method="post">
                         <div id="checkout-payment-info-load">
-                            @*payment info content will be loaded here*@ Payment is not required
+                            @*payment info content will be loaded here*@ @T("Horology.Checkout.PaymentNotRequired")
                         </div>
                     </form>
                     <script asp-location="Footer">
@@ -245,11 +240,11 @@
             </li>
         </ol>
         </div>
-        <aside class="at-checkout__rail" aria-label="@L("Checkout assistance", "مساعدة الدفع")">
+        <aside class="at-checkout__rail" aria-label="@T("Horology.Checkout.CheckoutAssistance")">
             <div class="at-checkout__rail-inner">
-                <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @L("Client desk", "مكتب العملاء")</p>
-                <h2>@L("A considered transaction.", "معاملة مدروسة.")</h2>
-                <p class="at-checkout__rail-copy">@L("The store's verified checkout handles your details. If anything is unclear, the client desk is one message away.", "يتولّى دفع المتجر الموثوق بياناتك. وإن التبس شيء، فمكتب العملاء على بُعد رسالة.")</p>
+                <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @T("Horology.Checkout.ClientDesk")</p>
+                <h2>@T("Horology.Checkout.AConsideredTransaction")</h2>
+                <p class="at-checkout__rail-copy">@T("Horology.Checkout.TheStoreSVerifiedCheckoutHandles")</p>
                 <ol class="at-checkout__protocol">
                     @{ var railIndex = 0; }
                     @foreach (var stepLabel in checkoutRailSteps)
@@ -259,8 +254,8 @@
                     }
                 </ol>
                 <div class="at-checkout__rail-links">
-                    <a href="@atShippingInfoUrl">@L("Shipping & returns", "الشحن والإرجاع") <span aria-hidden="true">→</span></a>
-                    <a href="@atPrivacyInfoUrl">@L("Privacy & data", "الخصوصية والبيانات") <span aria-hidden="true">→</span></a>
+                    <a href="@atShippingInfoUrl">@T("Horology.Checkout.ShippingReturns") <span aria-hidden="true">→</span></a>
+                    <a href="@atPrivacyInfoUrl">@T("Horology.Checkout.PrivacyData") <span aria-hidden="true">→</span></a>
                     <a href="@Url.RouteUrl(NopRouteNames.General.CONTACT_US)">@T("ContactUs") <span aria-hidden="true">→</span></a>
                 </div>
             </div>

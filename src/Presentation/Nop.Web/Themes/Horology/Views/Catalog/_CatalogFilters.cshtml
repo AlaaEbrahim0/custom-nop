@@ -1,10 +1,5 @@
 @model CatalogProductsModel
-@functions {
-    bool Rtl { get; set; }
-    string L(string en, string ar) => Rtl ? ar : en;
-}
 @{
-    Rtl = await Html.ShouldUseRtlThemeAsync();
 }
 @*Theme override of Views/Catalog/_CatalogFilters.cshtml. The filter partials, their
   ids and their AJAX hooks are unchanged. On desktop .at-filter-sheet__panel is
@@ -26,8 +21,8 @@
     <div class="at-filter-sheet__panel">
         <header class="at-filter-sheet__head">
             <div>
-                <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @L("Refine the edit", "دقّق الاختيار")</p>
-                <h2 class="at-filter-sheet__title" id="at-filter-title">@L("Filters", "عوامل التصفية")</h2>
+                <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @T("Horology.Catalog.RefineTheEdit")</p>
+                <h2 class="at-filter-sheet__title" id="at-filter-title">@T("Horology.Catalog.Filters")</h2>
             </div>
             <button type="button" class="at-filter-sheet__close" data-ms-drawer-close>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false">
@@ -53,8 +48,8 @@
             }
         </div>
         <footer class="at-filter-sheet__foot">
-            <button type="button" class="at-filter-sheet__clear" data-at-filter-clear>@L("Clear all", "إزالة الكل")</button>
-            <button type="button" class="at-btn at-filter-sheet__show" data-ms-drawer-close>@L("Show results", "أظهر النتائج")</button>
+            <button type="button" class="at-filter-sheet__clear" data-at-filter-clear>@T("Horology.Catalog.ClearAll")</button>
+            <button type="button" class="at-btn at-filter-sheet__show" data-ms-drawer-close>@T("Horology.Catalog.ShowResults")</button>
         </footer>
     </div>
 </section>

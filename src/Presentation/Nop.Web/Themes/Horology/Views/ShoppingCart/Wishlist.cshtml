@@ -28,11 +28,6 @@
 @inject MediaSettings mediaSettings
 @inject ICustomerService customerService
 
-@functions {
-    bool Rtl { get; set; }
-    string L(string en, string ar) => Rtl ? ar : en;
-}
-
 @{
     Layout = "_ColumnsOne";
 
@@ -41,7 +36,6 @@
     //page class
     NopHtml.AppendPageCssClassParts("html-wishlist-page");
 
-    Rtl = await Html.ShouldUseRtlThemeAsync();
 }
 
 @{
@@ -58,7 +52,7 @@
         <div class="at-wishlist__heading">
             <p class="at-eyebrow">
                 <span class="at-eyebrow__rule" aria-hidden="true"></span>
-                @(Model.IsEditable ? L("The private list", "القائمة الخاصة") : L("A shared selection", "اختيار مُشارَك"))
+                @(Model.IsEditable ? T("Horology.Wishlist.ThePrivateList") : T("Horology.Wishlist.ASharedSelection"))
             </p>
             <h1>
                 @if (Model.IsEditable)
@@ -76,10 +70,8 @@
             </h1>
             <p class="at-wishlist__intro">
                 @(Model.IsEditable
-                    ? L("Objects set aside while you consider them. Prices, quantities and notes stay here until you are ready.",
-                        "قطعٌ تضعها جانبًا بينما تتأملها. تبقى الأسعار والكميات والملاحظات هنا حتى تكون جاهزًا.")
-                    : L("A selection shared from the catalogue. Add an object to your own cart, or start a list of your own.",
-                        "اختيار مُشارَك من الكتالوج. أضف قطعة إلى سلتك، أو ابدأ قائمتك الخاصة."))
+                    ? T("Horology.Wishlist.ObjectsSetAsideWhileYouConsider")
+                    : T("Horology.Wishlist.ASelectionSharedFromTheCatalogue"))
             </p>
         </div>
         <div class="at-wishlist__summary">
@@ -327,11 +319,10 @@
                         <path stroke-linejoin="round" d="M24 32.5c-4.9-3.3-8.2-6.2-8.2-9.9a4.6 4.6 0 0 1 8.2-2.8 4.6 4.6 0 0 1 8.2 2.8c0 3.7-3.3 6.6-8.2 9.9Z" />
                     </svg>
                 </span>
-                <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @L("The private list", "القائمة الخاصة")</p>
+                <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @T("Horology.Wishlist.ThePrivateList")</p>
                 <h2 class="at-wishlist__empty-title">@T("Wishlist.CartIsEmpty")</h2>
                 <p class="at-wishlist__empty-copy">
-                    @L("Keep the objects you are considering here. They will wait, quietly, while you decide.",
-                       "احفظ هنا القطع التي تتأملها. ستنتظر بهدوء حتى تقرر.")
+                    @T("Horology.Wishlist.KeepTheObjectsYouAreConsidering")
                 </p>
                 <div class="at-wishlist__empty-actions">
                     <a class="at-btn" href="@continueUrl">@T("ShoppingCart.ContinueShopping")</a>

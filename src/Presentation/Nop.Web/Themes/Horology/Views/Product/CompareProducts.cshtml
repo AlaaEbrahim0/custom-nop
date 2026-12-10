@@ -24,11 +24,6 @@
 
 @using Nop.Core.Domain.Catalog
 
-@functions {
-    bool Rtl { get; set; }
-    string L(string en, string ar) => Rtl ? ar : en;
-}
-
 @{
     Layout = "_ColumnsTwo";
 
@@ -37,7 +32,6 @@
     //page class
     NopHtml.AppendPageCssClassParts("html-compare-products-page");
 
-    Rtl = await Html.ShouldUseRtlThemeAsync();
 }
 @{
     var uniqueGroupes = new List<ProductSpecificationAttributeGroupModel>();
@@ -173,11 +167,10 @@
                         <path d="M21 24h6" />
                     </svg>
                 </span>
-                <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @L("Side by side", "مقارنة جنبًا إلى جنب")</p>
+                <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @T("Horology.Product.SideBySide")</p>
                 <h2 class="at-wishlist__empty-title">@T("Products.Compare.NoItems")</h2>
                 <p class="at-wishlist__empty-copy">
-                    @L("Select up to four pieces from the catalog to weigh their calibre, case dimensions and finish side by side.",
-                       "اختر حتى أربع قطع من الفهرس لمقارنة العيار وأبعاد الهيكل والتشطيب جنبًا إلى جنب.")
+                    @T("Horology.Product.SelectUpToFourPiecesFromTheCatalog")
                 </p>
                 <div class="at-wishlist__empty-actions">
                     <a class="at-btn" href="@Url.RouteUrl(NopRouteNames.General.HOMEPAGE)">@T("ShoppingCart.ContinueShopping")</a>

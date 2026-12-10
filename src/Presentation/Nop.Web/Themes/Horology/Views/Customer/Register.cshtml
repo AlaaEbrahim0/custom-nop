@@ -1,11 +1,6 @@
 @model RegisterModel
 @using Nop.Core
 
-@functions {
-    bool Rtl { get; set; }
-    string L(string en, string ar) => Rtl ? ar : en;
-}
-
 @* Horology override of Views/Customer/Register.cshtml.
 
    The register surface mirrors the sign-in entrance: an editorial panel carrying the
@@ -33,7 +28,6 @@
     //page class
     NopHtml.AppendPageCssClassParts("html-registration-page");
 
-    Rtl = await Html.ShouldUseRtlThemeAsync();
 
     var loginUrl = Url.RouteUrl(NopRouteNames.General.LOGIN, new { returnUrl = Context.Request.Query["ReturnUrl"] }, webHelper.GetCurrentRequestProtocol());
 }
@@ -45,27 +39,26 @@
             @await Component.InvokeAsync(typeof(LogoViewComponent))
 
             <div class="at-auth__intro-copy">
-                <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @L("New accounts", "حسابات جديدة")</p>
-                <p class="at-auth__intro-title">@L("An account,", "حسابٌ")<br /><em>@L("quietly kept.", "محفوظٌ بهدوء.")</em></p>
+                <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @T("Horology.Account.NewAccounts")</p>
+                <p class="at-auth__intro-title">@T("Horology.Account.AnAccount")<br /><em>@T("Horology.Account.QuietlyKept")</em></p>
                 <p class="at-auth__intro-text">
-                    @L("Register once and we remember: the objects you set aside, the addresses you use and everything you have already chosen.",
-                       "سجّل مرة واحدة ونحفظ لك: القطع التي اخترتها، والعناوين التي تستخدمها، وكل ما اخترته من قبل.")
+                    @T("Horology.Account.RegisterOnceAndWeRememberThe")
                 </p>
             </div>
 
             <ul class="at-auth__notes">
-                <li><span>01</span> @L("Private lists that keep your selections", "قوائم خاصة تحفظ اختياراتك")</li>
-                <li><span>02</span> @L("Order history and dispatch notices", "سجل الطلبات وإشعارات الإرسال")</li>
-                <li><span>03</span> @L("Saved addresses for faster checkout", "عناوين محفوظة لدفع أسرع")</li>
+                <li><span>01</span> @T("Horology.Account.PrivateListsThatKeepYourSelections")</li>
+                <li><span>02</span> @T("Horology.Account.OrderHistoryAndDispatchNotices")</li>
+                <li><span>03</span> @T("Horology.Account.SavedAddressesForFasterCheckout")</li>
             </ul>
 
             <div class="at-auth__switch">
-                <span>@L("Already a client?", "عميل بالفعل؟")</span>
+                <span>@T("Horology.Account.AlreadyAClient")</span>
                 <a href="@loginUrl">@T("Account.Login")</a>
             </div>
 
             <a class="at-auth__back" href="@Url.RouteUrl(NopRouteNames.General.HOMEPAGE)">
-                <span aria-hidden="true">←</span> @L("Return to the shop", "العودة إلى المتجر")
+                <span aria-hidden="true">←</span> @T("Horology.Account.ReturnToTheShop")
             </a>
         </aside>
 
@@ -73,7 +66,7 @@
             @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.RegisterTop, additionalData = Model })
             <div class="page-body ms-reg__body at-auth__body">
                 <header class="at-auth__head">
-                    <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @L("Client registration", "تسجيل العملاء")</p>
+                    <p class="at-eyebrow"><span class="at-eyebrow__rule" aria-hidden="true"></span> @T("Horology.Account.ClientRegistration")</p>
                     <h1>@T("Account.Register")</h1>
                 </header>
 
