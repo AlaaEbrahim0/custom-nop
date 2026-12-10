@@ -6,8 +6,7 @@ name: nopCommerce CI/CD Pipeline
 # Required repository configuration (Settings -> Secrets and variables):
 #   Secret  MONSTERASP_MSDEPLOY_PASSWORD      the site's WebDeploy password (publishSettings userPWD)
 #   Secret  NOP_PRODUCTION_CONNECTION_STRING  SQL Server connection string for the installed store
-#   Variable AUTO_DEPLOY_MONSTERASP           "true" to deploy on every push to main (leave unset until
-#                                             the first manual deploy is verified)
+#   Pushes to main deploy automatically; workflow_dispatch can opt out.
 #   Variable PRODUCTION_SITE_URL              optional, defaults to http://custom-nop.runasp.net
 #
 # The deploy job runs on windows-latest because msdeploy.exe is preinstalled there; a Linux runner
@@ -249,6 +248,62 @@ jobs:
 
           Write-Host "Publish output verified: x86 DLL runtime, in-process, launcher tokens expanded, plugins and theme present, store configured."
 
+      - name: Select Horology as production theme
+        shell: pwsh
+        env:
+          NOP_CONNECTION_STRING: ${{ secrets.NOP_PRODUCTION_CONNECTION_STRING }}
+        run: |
+          # The production DB retained ModernStore from the previous nopCommerce version.
+          # Those runtime-compiled views reference models and widget zones removed in 5.00.
+          # Update before WebDeploy takes the app offline, so its restart reads these settings.
+          $sqlClient = Join-Path (Get-Location) 'src/Presentation/Nop.Web/bin/Release/net10.0/Microsoft.Data.SqlClient.dll'
+          if (-not (Test-Path $sqlClient)) {
+            throw 'Published Microsoft.Data.SqlClient.dll is missing; cannot safely update production theme settings.'
+          }
+          Add-Type -Path $sqlClient
+          $connection = [Microsoft.Data.SqlClient.SqlConnection]::new($env:NOP_CONNECTION_STRING)
+          try {
+            $connection.Open()
+            $command = $connection.CreateCommand()
+            $command.CommandText = @'
+          UPDATE dbo.Setting
+          SET Value = CASE Name
+            WHEN 'storeinformationsettings.defaultstoretheme' THEN 'Horology'
+            WHEN 'storeinformationsettings.allowcustomertoselecttheme' THEN 'False'
+          END
+          WHERE Name IN (
+            'storeinformationsettings.defaultstoretheme',
+            'storeinformationsettings.allowcustomertoselecttheme'
+          );
+          SELECT @@ROWCOUNT;
+          '@
+            $updated = [int]$command.ExecuteScalar()
+            if ($updated -ne 2) {
+              throw "Expected to update exactly two production theme settings; updated $updated. Check setting names before retrying."
+            }
+
+            $command.CommandText = @'
+          SELECT Name, Value FROM dbo.Setting
+          WHERE Name IN (
+            'storeinformationsettings.defaultstoretheme',
+            'storeinformationsettings.allowcustomertoselecttheme'
+          );
+          '@
+            $reader = $command.ExecuteReader()
+            $settings = @{}
+            while ($reader.Read()) { $settings[$reader.GetString(0)] = $reader.GetString(1) }
+            $reader.Close()
+            if ($settings['storeinformationsettings.defaultstoretheme'] -ne 'Horology' -or
+                $settings['storeinformationsettings.allowcustomertoselecttheme'] -ne 'False') {
+              throw 'Production theme settings did not verify as Horology / False.'
+            }
+            Write-Host 'Production theme settings verified: Horology; customer theme selection disabled.'
+          }
+          finally {
+            if ($connection.State -ne [System.Data.ConnectionState]::Closed) { $connection.Close() }
+            $connection.Dispose()
+          }
+
       - name: Deploy to MonsterASP.net via WebDeploy
         shell: pwsh
         env:
@@ -381,13 +436,19 @@ jobs:
           # time rather than reporting a failure that is just startup.
           $deadline = (Get-Date).AddMinutes(10)
           $ok = $false
+          $themeMismatch = $false
           $finalUrl = ''
           while ((Get-Date) -lt $deadline) {
             try {
               $response = Invoke-WebRequest -Uri "$env:SITE_URL/" -UseBasicParsing -MaximumRedirection 10 -TimeoutSec 60
               $finalUrl = [string]$response.BaseResponse.RequestMessage.RequestUri.AbsoluteUri
               if ($response.StatusCode -eq 200) {
+                if ($response.Content -notmatch '(?i)Themes/Horology/') {
+                  $themeMismatch = $true
+                  break
+                }
                 Write-Host "Store responded: HTTP 200, final URL $finalUrl"
+                Write-Host "Horology theme asset reference found in storefront response."
                 $ok = $true
                 break
               }
@@ -396,6 +457,10 @@ jobs:
               Write-Host "Waiting for the application to start: $($_.Exception.Message)"
             }
             Start-Sleep -Seconds 20
+          }
+
+          if ($themeMismatch) {
+            throw "Home page returned HTTP 200 but did not reference the Horology theme. Production may still be rendering a stale theme."
           }
 
           if (-not $ok) {
