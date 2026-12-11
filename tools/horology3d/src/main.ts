@@ -124,14 +124,14 @@ export function initHorology3d(): void {
     });
   }
 
-  // The runway is the section height minus the pinned viewport: progress 0 is the
-  // moment the stage pins, progress 1 the moment it unpins. Using the viewport
-  // height here instead would finish the reassembly after the stage had already
-  // scrolled away.
+  // The runway is the section height minus the *viewport* height, because the CSS
+  // sizes the section in viewport units (100dvh of pinned stage + N dvh of
+  // travel). Subtracting the sticky box's height instead would overstate the
+  // travel by exactly the header offset, so progress would only reach 1 after the
+  // stage had unpinned and the copy card had slid under the header.
   function travelDistance(): number {
     const rect = section!.getBoundingClientRect();
-    const pinned = sticky!.getBoundingClientRect().height || window.innerHeight;
-    return Math.max(1, rect.height - pinned);
+    return Math.max(1, rect.height - window.innerHeight);
   }
 
   function scrollProgress(): number {

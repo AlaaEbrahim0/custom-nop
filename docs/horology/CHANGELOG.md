@@ -25,8 +25,11 @@
   layer stack's depth projected through the current azimuth) and nudge the subject down,
   so neither the closed watch nor the separated layers are cropped; `dir="rtl"` mirrors
   the orbit target.
-- Scroll progress is measured against the *pinned* viewport, so the reassembly completes
-  while the stage is still pinned.
+- Scroll progress is measured as `section height − viewport height` (the CSS sizes the
+  section in viewport units), so progress 1 coincides with the moment the stage unpins and
+  the reassembly completes while it is still pinned. Subtracting the sticky box instead
+  overstated the travel by the header offset, which let the copy card slide under the
+  header over the last stretch of the runway.
 - bfcache-safe: tears down on `pagehide` and remounts on a persisted `pageshow`.
 
 ## [Unreleased] — upstream upgrade to nopCommerce 5.00.2 (2026-12-04)
