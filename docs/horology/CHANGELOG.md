@@ -7,10 +7,10 @@
   watch from the Google AI Studio "Holology" export, ported to the theme. Three.js scene,
   six chapters, EN/AR copy, scroll-linked disassembly and reassembly, drag-to-orbit that
   hands the camera back to the narrative after 3 s, and `prefers-reduced-motion` support.
-- `Themes/Horology/Content/js/horology-3d.js` — committed pre-built bundle (~850 KB,
+- `Themes/Horology/Content/js/horology-3d.min.js` — committed pre-built bundle (~850 KB,
   ~260 KB gzip, three.js included, no CDN). Registered homepage-only in `Head.cshtml`
-  with `excludeFromBundle: true` so WebOptimizer cannot re-minify ES2020 or make the rest
-  of the footer bundle wait on it.
+  with `excludeFromBundle: true` so the rest of the footer does not wait on it, and
+  named `.min.js` so `NopJsMinifier` passes it through instead of re-minifying ES2020.
 - `tools/horology3d/` — build source (`main.ts` port + the export's `watchAssembly`,
   `proceduralTextures`, `watchLogic`, `watches`, `chapters`) and README with provenance
   and rebuild steps. Not shipped; `.dockerignore`d with the rest of `tools/`.

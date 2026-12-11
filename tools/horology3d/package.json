@@ -2,7 +2,7 @@
   "name": "horology3d",
   "private": true,
   "type": "module",
-  "description": "Build source for the Horology theme's exploded-watch scroll stage (Themes/Horology/Content/js/horology-3d.js)",
+  "description": "Build source for the Horology theme's exploded-watch scroll stage (Themes/Horology/Content/js/horology-3d.min.js)",
   "scripts": {
     "build": "vite build"
   },

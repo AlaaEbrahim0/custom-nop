@@ -5,7 +5,7 @@
  * module: same Three.js assembly, same scroll mapping, no React/Tailwind.
  *
  * This is the BUILD SOURCE. The shipped artefact is the committed bundle at
- * Themes/Horology/Content/js/horology-3d.js — the theme ships without a build
+ * Themes/Horology/Content/js/horology-3d.min.js — the theme ships without a build
  * step, exactly like its hand-written CSS. Rebuild with `npm install && npm run
  * build` here, then copy dist/horology-3d.js over the theme file (keeping the
  * banner at the top of it).

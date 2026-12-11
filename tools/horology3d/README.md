@@ -8,7 +8,7 @@ only the artefact ships.
 
 | | |
 | --- | --- |
-| Shipped bundle | `src/Presentation/Nop.Web/Themes/Horology/Content/js/horology-3d.js` (~850 KB minified, ~260 KB gzip) |
+| Shipped bundle | `src/Presentation/Nop.Web/Themes/Horology/Content/js/horology-3d.min.js` (~850 KB minified, ~260 KB gzip) |
 | Mount point | `[data-horology-3d]` in `Themes/Horology/Views/Home/Index.cshtml` |
 | Styles | `.horology-stage` block at the end of `Themes/Horology/Content/css/horology.css` |
 | Script registration | `Themes/Horology/Views/Shared/Head.cshtml`, homepage only, `ResourceLocation.Footer` |
@@ -57,7 +57,7 @@ Then replace the theme file, keeping the `/*! ... */` banner at the top of it
 
 ```sh
 { cat /tmp/banner.js; cat dist/horology-3d.js; } \
-  > ../../src/Presentation/Nop.Web/Themes/Horology/Content/js/horology-3d.js
+  > ../../src/Presentation/Nop.Web/Themes/Horology/Content/js/horology-3d.min.js
 ```
 
 There is no test project for this code; verification is manual — load the home
