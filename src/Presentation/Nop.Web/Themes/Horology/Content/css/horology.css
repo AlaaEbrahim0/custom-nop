@@ -657,6 +657,17 @@ select {
     calc(0% + 0.75rem) calc(50% - 2px);
 }
 
+/* The header selectors are an inline label + caret, not a boxed widget. Their
+   own caret positions live in the header block below and are (0,3,1); this
+   generic RTL rule is (0,1,1) but sits later, so it would win on the selectors
+   and paint the caret at the inline start, on top of the label. Re-assert the
+   header's mirror here so the caret stays on the far side of the text. */
+[dir="rtl"] .header-top .header-selectors-wrapper select {
+  background-position:
+    calc(0% + 0.45rem) calc(50% - 1.5px),
+    calc(0% + 0.22rem) calc(50% - 1.5px);
+}
+
 label,
 .label,
 .ms-field__label {
@@ -801,18 +812,37 @@ input[type="radio"] {
    ───────────────────────────────────────────── */
 
 /* The core admin strip inherits `--dark-gray-color`, which the dark theme points
-   at near-white text; left alone it becomes a pale band above the header. */
+   at near-white text; left alone it becomes a pale band above the header. styles.css
+   also gives its links a 35px line box and 12px bold uppercase, which reads as a
+   second, competing masthead — trim it to a quiet utility line instead. */
 .admin-header-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  min-height: 28px;
+  padding-inline: var(--page-horizontal-padding);
   background-color: var(--color-bg-subtle);
   border-block-end: 1px solid var(--at-hairline);
   color: var(--color-text-muted);
+  text-align: center;
 }
 
 .admin-header-links * {
+  margin: 0;
   font-family: var(--font-label);
+  font-size: 0.625rem;
   font-weight: 600;
+  line-height: 1;
   letter-spacing: 0.1em;
   text-transform: uppercase;
+}
+
+/* Joining Arabic script cannot carry tracking, and uppercase is meaningless. */
+[dir="rtl"] .admin-header-links * {
+  font-family: 'IBM Plex Sans Arabic', var(--font-label);
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .admin-header-links a.administration {
@@ -847,6 +877,11 @@ input[type="radio"] {
 
 .header-selectors-wrapper {
   gap: var(--space-4);
+  /* styles.css:916 draws a bottom border under the selectors and pads 10px top
+     and bottom — that rule is for the legacy stacked header, and here it left a
+     floating hairline under the strip and a 61px band around two 24px controls. */
+  padding: 0;
+  border-block-end: 0;
 }
 
 .language-selector select,
@@ -5900,19 +5935,19 @@ input[type="radio"] {
   }
 }
 
-/* Phones cannot hold the wordmark, burger and all three client actions on one
-   line. Wishlist is the secondary one: it remains in the footer and in the
-   account menu, so the header keeps account, logout/login and cart. */
-@media (max-width: 419.98px) {
+/* Phones cannot hold the wordmark, burger and every client action on one line.
+   Wishlist is the one that also has a permanent home in the footer menu, so it
+   is the one the masthead gives up — but only where the row genuinely runs out
+   of room. The breakpoint is set below so the icon survives on roomier phones. */
+@media (max-width: 767.98px) {
   .header-links li:has(> .ico-wishlist),
   .header-links .ico-wishlist {
     display: none;
   }
 }
 
-/* A signed-in visitor has four actions (account, logout, wishlist, cart).
-   Tighten the wordmark tracking and the gaps a little so the bar still holds
-   at 375px rather than dropping the action row below the logo. */
+/* Tighten the remaining row at narrow phone widths. Wishlist stays reachable
+   from the footer while account, logout and cart remain in the masthead. */
 @media (max-width: 389.98px) {
   .header-main__inner {
     gap: 0.35rem;
@@ -5938,6 +5973,22 @@ input[type="radio"] {
   .at-brand__mark {
     inline-size: 30px;
     block-size: 30px;
+  }
+}
+
+@media (max-width: 359.98px) {
+  .header-main__inner { gap: 0.3rem; }
+
+  .header-logo a.at-brand { gap: 0.4rem; }
+
+  .at-brand__mark {
+    inline-size: 22px;
+    block-size: 22px;
+  }
+
+  .at-brand__primary {
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
   }
 }
 
@@ -6146,13 +6197,16 @@ input[type="radio"] {
   color: var(--at-on-accent);
 }
 
-/* Keep wishlist on every phone: the row is sized to hold four icon controls. */
-.header-links li:has(> .ico-wishlist) {
-  display: block;
-}
+/* Keep the wishlist icon wherever the row has room for it; the hide rule above
+   owns the phone widths where it does not. */
+@media (min-width: 768px) {
+  .header-links li:has(> .ico-wishlist) {
+    display: block;
+  }
 
-.header-links .ico-wishlist {
-  display: inline-flex;
+  .header-links .ico-wishlist {
+    display: inline-flex;
+  }
 }
 
 /* Register and the logout word are progressive detail — they appear once the
@@ -6576,6 +6630,12 @@ input[type="radio"] {
     padding-inline: 0.35rem;
   }
 
+  .header-links .ico-logout {
+    inline-size: 34px;
+    padding-inline: 0;
+    border: 1px solid var(--at-hairline);
+  }
+
   .ms-hlink__icon svg {
     inline-size: 16px;
     block-size: 16px;
@@ -6606,14 +6666,18 @@ input[type="radio"] {
 }
 
 @media (max-width: 359.98px) {
+  .header-main__inner { gap: 0.3rem; }
+
+  .header-logo a.at-brand { gap: 0.4rem; }
+
   .at-brand__mark {
-    inline-size: 24px;
-    block-size: 24px;
+    inline-size: 22px;
+    block-size: 22px;
   }
 
   .at-brand__primary {
-    font-size: 0.68rem;
-    letter-spacing: 0.12em;
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
   }
 
   .header-burger {
@@ -6628,6 +6692,10 @@ input[type="radio"] {
 
   .header-links .ms-hlink {
     padding-inline: 0.25rem;
+  }
+
+  .header-links .ico-logout {
+    inline-size: 30px;
   }
 }
 
@@ -11434,16 +11502,22 @@ a { text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
   color: var(--color-primary);
 }
 
-/* Wordmark: the export sets it in tracked-out Jakarta, not a display face. */
+/* Wordmark: the export sets it in tracked-out Jakarta, not a display face.
+   Desktop size only. The masthead's responsive ladder further up owns every
+   smaller width (0.78/0.72/0.68rem on phones); a flat size here sat later in
+   the file and outranked all of it by source order. */
 .at-brand__mark { color: var(--color-primary); }
 
 .at-brand__primary {
   font-family: var(--font-label);
   font-weight: 700;
-  font-size: 1.0625rem;
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--color-text-heading);
+}
+
+@media (min-width: 768px) {
+  .at-brand__primary { font-size: 1.0625rem; }
 }
 
 .at-brand__secondary {
@@ -12001,7 +12075,11 @@ button.at-card__add-button:hover {
 
 @media (max-width: 767px) {
   .at-hero__title { font-size: clamp(2rem, 9vw, 2.75rem); }
-  .at-brand__primary { font-size: 0.9375rem; letter-spacing: 0.16em; }
+  /* No wordmark size here. The masthead's own ladder further up (0.78rem at
+     767.98px, 0.72rem at 374.98px, 0.68rem at 359.98px) is what actually fits
+     the row, and a flat 0.9375rem at this point in the file outranked all three
+     by source order — the wordmark then painted outside its flex box and over
+     the theme toggle. One owner for the size, not two. */
   .at-header__promise { display: none; }
   .at-assurances { grid-template-columns: 1fr; gap: var(--space-4); }
 }
@@ -12207,8 +12285,21 @@ button.at-card__add-button:hover {
   text-transform: none;
 }
 
-[dir="rtl"] .at-brand__primary { letter-spacing: 0; font-size: 1.35rem; }
-[dir="rtl"] .at-brand__secondary { font-size: 0.7rem; }
+/* The Arabic wordmark reads smaller in Amiri, so it earns a size bump — but only
+   where the masthead has room for it. These rules are (0,2,0), one class heavier
+   than the `.at-brand__primary` sizes in the phone breakpoints, so an unscoped
+   font-size here wins the cascade at every width: Arabic phones rendered the
+   wordmark at 21.6px instead of 12.5px, and once the signed-in action row grew
+   wide enough the text overflowed its shrunken flex box and painted straight
+   over the theme toggle. Scope the bump above the phone breakpoints and let
+   those breakpoints own the small sizes. */
+[dir="rtl"] .at-brand__primary { letter-spacing: 0; }
+[dir="rtl"] .at-brand__secondary { letter-spacing: 0; }
+
+@media (min-width: 768px) {
+  [dir="rtl"] .at-brand__primary { font-size: 1.35rem; }
+  [dir="rtl"] .at-brand__secondary { font-size: 0.7rem; }
+}
 
 /* Figures and references stay Latin/mono and ordered LTR inside the RTL row. */
 [dir="rtl"] .at-card__price .price,
@@ -12617,6 +12708,14 @@ button.at-card__add-button:hover {
   font-size: 0.875rem;
   line-height: 1.6;
   text-wrap: pretty;
+  /* The Razor markup carries the English chapter copy as a no-JS fallback, but
+     it sits inside an RTL paragraph on the Arabic storefront. Without a bidi
+     base of its own the sentence is laid out right-to-left and the punctuation
+     detaches from its words ("then .watch it reassemble"). `plaintext` derives
+     the paragraph's own direction from its first strong character, so the
+     English fallback reads correctly while real Arabic copy (swapped in by the
+     bundle) still runs RTL. */
+  unicode-bidi: plaintext;
 }
 
 .horology-stage__actions {
