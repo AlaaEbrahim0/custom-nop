@@ -21,8 +21,10 @@
 - The section's tall scroll runway (`320vh`, `260vh` on phones) is only applied once a
   renderer has mounted (`horology-stage--webgl`); without JS or WebGL it is a single
   screen of archival photography with the same copy, so there is no empty scroll trap.
-- Portrait viewports pull the camera back (×1.4) and nudge the subject down so the watch
-  is not cropped under the copy card; `dir="rtl"` mirrors the orbit target.
+- Portrait viewports fit the camera to the exploded assembly (half-width plus the
+  layer stack's depth projected through the current azimuth) and nudge the subject down,
+  so neither the closed watch nor the separated layers are cropped; `dir="rtl"` mirrors
+  the orbit target.
 - Scroll progress is measured against the *pinned* viewport, so the reassembly completes
   while the stage is still pinned.
 - bfcache-safe: tears down on `pagehide` and remounts on a persisted `pageshow`.

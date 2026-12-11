@@ -30,6 +30,13 @@ import { createContactShadowTexture } from './proceduralTextures';
 import { buildWatchAssembly } from './watchAssembly';
 import { CHAPTERS, type Locale } from './chapters';
 
+// Rough extents of the built watch, used to frame it on portrait viewports:
+// the half-width of the case plus its crown and pushers (watchAssembly puts the
+// crown at x=1.98), and half the total front-to-back travel of the exploded
+// layers (crystal +3.65 to bracelet -3.05 in watchLogic's offsets).
+const WATCH_HALF_WIDTH = 2.1;
+const EXPLODED_HALF_DEPTH = 3.35;
+
 const LAYER_KEYS: WatchLayerKey[] = [
   'crystal',
   'bezel',
@@ -377,11 +384,19 @@ export function initHorology3d(): void {
     if (!userOrbiting) {
       const orbit = computeCameraOrbit(progress, null);
       const dampRate = prefersReducedMotion ? 40 : 5.5;
-      // A portrait viewport is much narrower than the assembly, so pull the
-      // camera back on phones (the export framed for a 16:9 stage) and nudge the
-      // subject down out from under the copy card.
+      // Portrait viewports get the camera fitted to the *exploded* assembly
+      // rather than to the closed watch. The stack is ~6.7 world units deep along
+      // z, and a z-offset projects onto screen width as sin(azimuth) — so the
+      // profile chapters (azimuth ~1.35, the ones where the layers are furthest
+      // apart) need roughly twice the distance the export's 16:9 framing assumed.
+      // A fixed multiplier either crops those chapters or shrinks the hero shot;
+      // deriving it from the spread keeps every chapter whole. The subject is
+      // also nudged down, out from under the copy card.
       const isPhone = window.innerWidth < 768;
-      const desiredRadius = orbit.radius * (isPhone ? 1.4 : 1);
+      const halfWidth = WATCH_HALF_WIDTH + EXPLODED_HALF_DEPTH * currentExplosion * Math.abs(Math.sin(currentAzimuth));
+      const hHalfFov = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * camera.aspect);
+      const fittedRadius = (halfWidth * 1.08) / Math.tan(hHalfFov);
+      const desiredRadius = isPhone ? Math.max(orbit.radius, fittedRadius) : orbit.radius;
       currentAzimuth = THREE.MathUtils.damp(currentAzimuth, orbit.azimuth, dampRate, delta);
       currentPolar = THREE.MathUtils.damp(currentPolar, orbit.polar, dampRate, delta);
       currentRadius = THREE.MathUtils.damp(currentRadius, desiredRadius, dampRate, delta);

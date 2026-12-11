@@ -38,8 +38,11 @@ as the no-JS fallback. `main.ts` is the port.
 - `touch-action: pan-y` on the canvas (OrbitControls forces `none`, which would
   trap vertical scrolling on phones over a 3-screen-tall band), and the camera
   returns to the scroll narrative 3 s after a manual orbit ends.
-- Portrait framing: radius ×1.4 and the subject nudged down so the watch is not
-  cropped under the copy card.
+- Portrait framing is fitted, not fixed: the camera distance is derived from the
+  watch's half-width plus the *exploded* stack's depth projected through the
+  current azimuth, so the layers stay whole in the profile chapters (where a flat
+  ×1.4 multiplier cropped them). The subject is also nudged down, out from under
+  the copy card.
 - Back/forward-cache safe: the stage tears down on `pagehide` and remounts on a
   persisted `pageshow`; the canvas mount is cleared before re-init.
 - `prefers-reduced-motion` keeps the static assembly and snaps the explosion.
