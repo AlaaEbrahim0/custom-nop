@@ -94,6 +94,11 @@
 @if (isHomePage)
 {
     <link rel="preload" as="image" type="image/webp" imagesrcset="@heroPreloadSet" imagesizes="@heroSizes" fetchpriority="high" />
+    @* The exploded-watch stage. It ships pre-built (tools/horology3d) and is already
+       minified ES2020, so it is excluded from the WebOptimizer bundle: re-minifying
+       it with the bundle's ES5-era minifier is the only way that step can break it,
+       and it would also force every other script on the page to wait behind 850 KB. *@
+    NopHtml.AppendScriptParts(ResourceLocation.Footer, $"~/Themes/{themeName}/Content/js/horology-3d.js", excludeFromBundle: true);
 }
 
 @* Applied before first paint so a returning visitor never sees the other theme flash.

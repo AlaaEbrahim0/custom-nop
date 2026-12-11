@@ -329,6 +329,43 @@
             </article>
         </section>
 
+        @* Scroll-driven exploded-watch stage. The Three.js assembly is compiled into
+           Content/js/horology-3d.js (see its banner for provenance); the chapter copy
+           ships inside that bundle in English and Arabic, picked from <html lang>, so
+           no extra locale rows are needed. The English strings below are the
+           no-JS/no-WebGL fallback. *@
+        <section id="anatomy" class="horology-stage" data-horology-3d aria-labelledby="at-anatomy-title">
+            <div class="horology-stage__sticky">
+                <div class="horology-stage__canvas" aria-hidden="true"></div>
+                <div class="horology-stage__overlay">
+                    <div class="horology-stage__card">
+                        <p class="at-eyebrow">
+                            <span class="at-eyebrow__rule" aria-hidden="true"></span>
+                            <span data-chapter-code>01</span> / 06
+                            <span aria-hidden="true">·</span>
+                            <span data-chapter-eyebrow>Exploded View</span>
+                        </p>
+                        <h2 class="horology-stage__title" id="at-anatomy-title">
+                            <span data-chapter-title-pre>Mechanical </span><em data-chapter-title-em>Elegance</em>
+                        </h2>
+                        <p class="horology-stage__lede" data-chapter-subtitle>
+                            Scroll to separate the watch into its layers — crystal, dial, movement, case and bracelet — then watch it reassemble into one silhouette.
+                        </p>
+                        <div class="horology-stage__actions">
+                            <a class="button-1 at-btn" href="@exploreUrl">@T("Horology.Home.OpenTheIndex")</a>
+                            <a class="button-2 at-btn at-btn--ghost" href="@contactUrl">@T("Horology.Home.ClientDesk")</a>
+                        </div>
+                        <div class="horology-stage__progress">
+                            @* The bundle replaces this label with the culture-specific one; English is the no-JS fallback. *@
+                            <div class="horology-stage__dots" data-chapter-dots role="navigation" aria-label="Scroll chapters"></div>
+                            <span class="horology-stage__stamp" aria-hidden="true">@brandName · @year</span>
+                        </div>
+                        <p class="sr-only" aria-live="polite" data-chapter-live></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HomepageBeforeCategories })
 
         @if (departmentTiles.Count > 0)

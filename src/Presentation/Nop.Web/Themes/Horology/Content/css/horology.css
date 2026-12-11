@@ -12500,3 +12500,222 @@ button.at-card__add-button:hover {
   letter-spacing: 0;
   text-transform: none;
 }
+
+/* ============================================================================
+   Exploded-watch scroll stage (Three.js). Mounted by Content/js/horology-3d.js
+   on the homepage only. Port of the AI Studio "WatchScrollStage" hero: a tall
+   runway whose inner viewport pins under the header while the watch separates
+   into its layers and reassembles. The outer section must stay
+   overflow:visible so the inner sticky viewport can pin; clipping happens on
+   __sticky alone.
+   ========================================================================== */
+.horology-stage {
+  position: relative;
+  display: block;
+  /* One screen by default. The runway below (three screens of travel for the
+     six chapters) is only added once the script has actually mounted a
+     renderer — without it there is nothing to scroll through, and a tall empty
+     band would be a scroll trap. */
+  height: auto;
+  margin-block: 0;
+  background-color: #0b0c0f;
+  /* Lock the archival ink tokens so the copy keeps its contrast over the dark
+     WebGL stage in both store themes. */
+  --color-text: #edeae2;
+  --color-text-heading: #f3f0ea;
+  --color-text-muted: #c8bfb8;
+  --color-text-light: #a69c95;
+  --at-champagne: #e2856b;
+  --at-champagne-text: #ffb4a2;
+  --at-hairline: rgba(237, 234, 226, 0.16);
+}
+
+.horology-stage__sticky {
+  position: sticky;
+  top: var(--header-offset, var(--header-height));
+  height: calc(100vh - var(--header-offset, var(--header-height)));
+  height: calc(100dvh - var(--header-offset, var(--header-height)));
+  min-height: 520px;
+  overflow: hidden;
+  /* Default (no script, or WebGL refused): the archival bench photo under a
+     charcoal wash, so the band is never an empty black rectangle. */
+  background: linear-gradient(90deg, rgba(11, 12, 15, 0.94) 0%, rgba(11, 12, 15, 0.55) 60%, rgba(11, 12, 15, 0.4) 100%),
+    #0b0c0f url("../images/horology/horology-hero-960.webp") center / cover no-repeat;
+}
+
+/* Mounted renderer: the live canvas is alpha-blended over a charcoal vignette
+   that reads as the lit plinth the watch floats on, and the section becomes the
+   scroll runway the chapters are timed against. */
+.horology-stage--webgl {
+  height: 320vh;
+}
+
+.horology-stage--webgl .horology-stage__sticky {
+  background: radial-gradient(120% 90% at 50% 32%, #17181c 0%, #0b0c0f 62%, #07080a 100%);
+}
+
+.horology-stage__canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.horology-stage__canvas:active { cursor: grabbing; }
+.horology-stage__canvas canvas { display: block; }
+
+.horology-stage__overlay {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  padding: clamp(0.9rem, 2.2vw, 1.75rem);
+  pointer-events: none;
+}
+
+.horology-stage__card {
+  pointer-events: auto;
+  inline-size: min(27rem, 100%);
+  padding: clamp(1.25rem, 2.4vw, 1.75rem);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-xl);
+  background-color: rgba(19, 20, 16, 0.88);
+  color: #f3f0ea;
+  text-align: start;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
+}
+
+.horology-stage__card .at-eyebrow {
+  margin: 0 0 0.75rem;
+  color: var(--at-champagne-text);
+}
+
+.horology-stage__title {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 3vw, 2.6rem);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: #f3f0ea;
+  text-wrap: balance;
+}
+
+.horology-stage__title em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--at-champagne-text);
+}
+
+.horology-stage__lede {
+  max-inline-size: 38ch;
+  margin: 0 0 1.25rem;
+  color: #c2b8b2;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.horology-stage__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+
+.horology-stage__actions .at-btn {
+  min-height: 44px;
+  padding-inline: 1.1rem;
+}
+
+.horology-stage__actions .at-btn--ghost {
+  background-color: rgba(25, 25, 21, 0.72);
+  border-color: rgba(243, 240, 234, 0.36);
+  color: #f3f0ea;
+}
+
+.horology-stage__actions .at-btn--ghost:hover,
+.horology-stage__actions .at-btn--ghost:focus-visible {
+  background-color: rgba(49, 49, 45, 0.9);
+  border-color: var(--at-champagne-text);
+  color: var(--at-champagne-text);
+}
+
+.horology-stage__progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-block-start: 1.25rem;
+  padding-block-start: 0.9rem;
+  border-block-start: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.horology-stage__dots {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.horology-stage__dot {
+  inline-size: 10px;
+  block-size: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.25);
+  cursor: pointer;
+  transition: inline-size 220ms var(--at-ease), background-color 220ms var(--at-ease);
+}
+
+.horology-stage__dot:hover,
+.horology-stage__dot:focus-visible { background: rgba(255, 255, 255, 0.5); }
+
+.horology-stage__dot[aria-current="step"] {
+  inline-size: 28px;
+  background: var(--at-champagne-text);
+}
+
+.horology-stage__stamp {
+  align-self: flex-end;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(243, 240, 234, 0.6);
+}
+
+/* WebGL unavailable (context creation failed or the GPU is blocklisted): the
+   photo fallback stays, the card simply sits above it. */
+.horology-stage--no-webgl .horology-stage__overlay { z-index: 3; }
+
+@media (max-width: 1023px) {
+  .horology-stage__card { inline-size: min(24rem, 100%); }
+}
+
+@media (max-width: 767px) {
+  .horology-stage--webgl { height: 260vh; }
+  .horology-stage__sticky { min-height: 460px; }
+
+  /* The export's phone layout drops the plate: the copy sits straight on the
+     stage over a top scrim so the watch keeps the full width. */
+  .horology-stage__overlay {
+    padding: 1rem;
+    background: linear-gradient(180deg, rgba(11, 12, 15, 0.92) 0%, rgba(11, 12, 15, 0.62) 42%, rgba(11, 12, 15, 0) 68%);
+  }
+
+  .horology-stage__card {
+    inline-size: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .horology-stage__title { font-size: clamp(1.75rem, 8vw, 2.25rem); }
+  .horology-stage__lede { display: none; }
+  .horology-stage__stamp { display: none; }
+  .horology-stage__progress { border-block-start: 0; padding-block-start: 0; margin-block-start: 1rem; }
+}

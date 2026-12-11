@@ -69,6 +69,13 @@ slider, `setSelectedPriceRange`). It is AJAX-safe: delegated handlers and a `Mut
 re-bind for the flyout cart and quantity steppers after nop's AJAX re-renders. No third-party
 JS is vendored in the theme; Swiper/jQuery UI come from nop's `~/lib_npm`.
 
+`Content/js/horology-3d.js` — the homepage's scroll-driven exploded-watch stage (Three.js).
+It is a **pre-built, committed bundle** (~850 KB, ~260 KB gzip) that includes three.js itself,
+so there is no CDN dependency; it is registered homepage-only and with
+`excludeFromBundle: true`. The build source, the provenance from the AI Studio export and the
+rebuild steps live in [`tools/horology3d/`](../../tools/horology3d/README.md), outside the
+served theme. The section ships a photo-and-copy fallback for no-JS and no-WebGL.
+
 ## 5. View components & shared partials
 
 The theme overrides 19 nop view components (same folder name + `Default.cshtml`) and shared
@@ -119,7 +126,7 @@ Themes/Horology/
     Home/ Catalog/ Product/ Customer/ Checkout/ Order/ ShoppingCart/ ReturnRequest/
   Content/
     css/{styles,styles.rtl,design-system,horology,print}.css
-    js/theme.js
+    js/{theme,horology-3d}.js
     images/                      UI icons (from core) + horology/ (2 live art images)
 ```
 

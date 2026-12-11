@@ -1,5 +1,32 @@
 # Changelog
 
+## [Unreleased] — homepage exploded-watch 3D stage
+
+### Added
+- **Homepage 3D stage** (`#anatomy`, below the assurances): the scroll-driven exploded
+  watch from the Google AI Studio "Holology" export, ported to the theme. Three.js scene,
+  six chapters, EN/AR copy, scroll-linked disassembly and reassembly, drag-to-orbit that
+  hands the camera back to the narrative after 3 s, and `prefers-reduced-motion` support.
+- `Themes/Horology/Content/js/horology-3d.js` — committed pre-built bundle (~850 KB,
+  ~260 KB gzip, three.js included, no CDN). Registered homepage-only in `Head.cshtml`
+  with `excludeFromBundle: true` so WebOptimizer cannot re-minify ES2020 or make the rest
+  of the footer bundle wait on it.
+- `tools/horology3d/` — build source (`main.ts` port + the export's `watchAssembly`,
+  `proceduralTextures`, `watchLogic`, `watches`, `chapters`) and README with provenance
+  and rebuild steps. Not shipped; `.dockerignore`d with the rest of `tools/`.
+- `.horology-stage` styles at the end of `horology.css`, plus the copy-card, dots and
+  progress primitives they use.
+
+### Behaviour notes
+- The section's tall scroll runway (`320vh`, `260vh` on phones) is only applied once a
+  renderer has mounted (`horology-stage--webgl`); without JS or WebGL it is a single
+  screen of archival photography with the same copy, so there is no empty scroll trap.
+- Portrait viewports pull the camera back (×1.4) and nudge the subject down so the watch
+  is not cropped under the copy card; `dir="rtl"` mirrors the orbit target.
+- Scroll progress is measured against the *pinned* viewport, so the reassembly completes
+  while the stage is still pinned.
+- bfcache-safe: tears down on `pagehide` and remounts on a persisted `pageshow`.
+
 ## [Unreleased] — upstream upgrade to nopCommerce 5.00.2 (2026-12-04)
 
 Source tree replaced from upstream tag `release-5.00.2` (.NET 10, SDK 10.0.401). The
